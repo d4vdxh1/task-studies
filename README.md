@@ -24,6 +24,7 @@ Colección de materiales de estudio en español sobre sistemas operativos, anál
 | **Análisis y Diseño · Modo práctica** | Misiones, desafíos, respuestas abiertas, pistas, repaso de errores y simulacros sobre análisis y diseño orientado a objetos e interfaces gráficas. | [Abrir práctica](https://d4vdxh1.github.io/task-studies/guia-interactiva-analisis-diseno.html) | [Ver HTML](guia-interactiva-analisis-diseno.html) |
 | **Análisis y Diseño · Apunte completo** | Desarrollo de los conceptos, ejemplos de una biblioteca universitaria, diagramas y explicaciones para acompañar la práctica. | [Leer apunte](https://d4vdxh1.github.io/task-studies/estudio-analisis/apunte-original.html) | [Ver HTML](estudio-analisis/apunte-original.html) |
 | **Python, paso a paso** | Recorrido de 20 sesiones desde los fundamentos hasta el análisis de datos: colecciones, funciones, archivos, NumPy, pandas, gráficos y práctica con Python en el navegador. | [Abrir curso](https://d4vdxh1.github.io/task-studies/estudio_python/index.html) | [Ver HTML](estudio_python/index.html) |
+| **Informática 6** | Estudio para el final de Info 6 6to semestre UCA | [Abrir curso](https://d4vdxh1.github.io/task-studies/SO_Explicado_Simple.html) | [Ver HTML](SO_Explicado_Simple.html) |
 
 ### Sistemas Operativos
 
