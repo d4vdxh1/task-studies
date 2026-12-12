@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistemas operativos explicados simple</title>
+<meta name="claude:search" content="Guía de estudio de Sistemas Operativos y Linux para leer en el celular. Primero explica con una analogía de restaurante cómo se conectan procesos, memoria, archivos, discos y entrada/salida, y después profundiza cada tema en lenguaje sencillo. Trae simuladores de planificación de CPU, reemplazo de páginas y permisos de Linux, y un repaso con preguntas. Fondo blanco con bloques verde esmeralda y rosa, como un apunte o resumen de facultad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111412,#e8f2ec);--mut:light-dark(#4d5551,#9db3a8);
+--em:#00a86b;--emk:light-dark(#00754b,#47d9a0);--soft:light-dark(#e9f8f1,#0a2619);
+--pk:light-dark(#ffd6e0,#3d1d27);--pki:light-dark(#6e1730,#ffc4d3);
+--line:light-dark(#dfe6e2,#1c3529);--card:light-dark(#ffffff,#081c13);--card2:light-dark(#f6f8f7,#0b2218)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+@media(min-width:760px){body{font-size:16px}}
+main,header .in,footer .in{max-width:760px;margin:0 auto;padding:0 16px}
+h1,h2,h3,h4{line-height:1.12;margin:0}
+h1{font-size:clamp(32px,8.5vw,48px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,6.4vw,32px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:700;margin:22px 0 6px}
+h4{font-size:15px;font-weight:700;margin:14px 0 4px}
+p{margin:.55em 0}
+ul,ol{margin:.5em 0;padding-left:1.25em}
+li{margin:.25em 0}
+a{color:var(--emk)}
+b,strong{font-weight:700}
+code,kbd{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-size:.88em;background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:0 .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.5 "Cascadia Mono",Consolas,ui-monospace,monospace;margin:.6em 0}
+pre code{background:none;border:0;padding:0;font-size:inherit}
+.scroll{overflow-x:auto}
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink)}
+
+/* portada */
+header{background:var(--em);color:#04140d;padding:22px 0 18px}
+header .kick{font-size:13px;font-weight:500;margin:0 0 8px;opacity:.85}
+header h1{color:#04140d}
+header .lead{font-size:15px;max-width:34em;margin:10px 0 14px}
+.hero{background:#ffffff;border-radius:16px;padding:10px;margin-top:6px;box-shadow:0 2px 0 #00754b}
+:root[data-theme=dark] .hero{background:#06170f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:#06170f}}
+
+/* índice */
+nav{background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px 16px;max-width:760px;margin:0 auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:9px 13px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{border-color:var(--em);outline:none;background:var(--soft)}
+#up{position:fixed;right:14px;bottom:14px;z-index:5;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:999px;width:46px;height:46px;display:grid;place-items:center;font-size:20px;box-shadow:0 3px 10px #0004}
+
+/* secciones */
+section{padding:30px 0 8px;border-bottom:1px solid var(--line)}
+.part{background:var(--ink);color:var(--bg);padding:28px 0 22px;margin-top:0}
+.part .in{max-width:760px;margin:0 auto;padding:0 16px}
+.part h2{color:var(--bg)}
+.part p{opacity:.85;margin:.6em 0 0;max-width:36em}
+.tnum{display:inline-block;font-size:13px;font-weight:700;color:var(--emk);margin-bottom:6px}
+.one{background:var(--soft);border-radius:12px;padding:11px 14px;margin:12px 0;font-size:15.5px}
+.one b:first-child{display:block;font-size:13px;color:var(--emk);margin-bottom:2px}
+.ana{border-left:3px solid var(--em);padding:2px 0 2px 12px;margin:12px 0;color:var(--ink)}
+.ana b:first-child{color:var(--emk)}
+.trap{background:var(--pk);color:var(--pki);border-radius:12px;padding:10px 14px;margin:12px 0}
+.trap b:first-child{display:block;font-size:13px;margin-bottom:2px}
+.ans{border:2px solid var(--em);border-radius:12px;padding:10px 14px;margin:12px 0}
+.ans b:first-child{display:block;font-size:13px;color:var(--emk);margin-bottom:2px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px;font-size:13px;align-items:center}
+.links a{text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--ink)}
+.links span{color:var(--mut)}
+
+/* tablas */
+table{border-collapse:collapse;width:100%;font-size:14px;margin:.6em 0}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:700}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.4em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.4em;white-space:normal;color:var(--mut);font-size:12.5px;font-weight:700;padding-top:1px}.stack td:empty{display:none}}
+
+/* pasos */
+.steps{list-style:none;padding:0;counter-reset:s;margin:12px 0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 12px 40px;margin:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--em);color:#04140d;font-weight:800;font-size:14px;display:grid;place-items:center}
+.steps>li:not(:last-child)::after{content:"";position:absolute;left:13.5px;top:30px;bottom:2px;width:1px;background:var(--line)}
+.steps small{display:inline-block;font-size:12.5px;color:var(--mut)}
+.steps small a{color:var(--emk)}
+
+/* comparaciones */
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.vs>div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.vs>div h4{margin:0 0 4px}
+.vs.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+@media(max-width:380px){.vs{grid-template-columns:minmax(0,1fr)}}
+.fig{margin:14px 0;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px}
+.fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+figure{margin:0}
+
+/* diagramas svg */
+.s-ink{stroke:var(--ink)}.f-card{fill:var(--card)}.f-soft{fill:var(--soft)}.f-em{fill:var(--em)}.f-pk{fill:var(--pk)}.f-c2{fill:var(--card2)}
+.s-em{stroke:var(--em)}.f-ink{fill:var(--ink)}.f-mut{fill:var(--mut)}.s-mut{stroke:var(--mut)}
+svg .t-dk{fill:#04140d}svg .t-mut{fill:var(--mut)}svg .t-em{fill:var(--emk)}svg .t-pk{fill:var(--pki)}
+
+/* barras */
+.bars{margin:10px 0}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.bar i{display:block;height:14px;border-radius:4px;background:var(--em)}
+.bar i.pk{background:#e0607e}
+.bar span:last-child{text-align:right;font-weight:700}
+
+/* simuladores */
+.sim{background:var(--soft);border-radius:14px;padding:12px;margin:16px 0}
+.sim h4{margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+button,select,input{font:inherit}
+.seg button{min-height:44px;min-width:56px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}
+.row label{font-size:13px;color:var(--mut);display:grid;gap:3px;flex:1 1 150px}
+.row input,.row select{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;width:100%}
+.gantt{position:relative;display:flex;height:40px;border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.gantt div{display:grid;place-items:center;font-weight:800;font-size:13px;color:#04140d;border-right:1px solid #fff8}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mut);margin-bottom:8px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.res{font-size:14px;margin:6px 0}
+.res b{font-size:18px}
+table.pg{width:auto;border-collapse:separate;border-spacing:3px;font-size:13.5px;margin:6px 0}
+table.pg th,table.pg td{border:0;padding:0;width:30px;height:30px;text-align:center;vertical-align:middle;border-radius:6px}
+table.pg th{color:var(--ink);font-size:13.5px;background:var(--card)}
+table.pg th.lab,table.pg td.lab{width:auto;text-align:left;padding-right:6px;background:none;color:var(--mut);font-size:12px;font-weight:700;white-space:nowrap}
+table.pg td{background:var(--card)}
+table.pg td.nw{background:var(--em);color:#04140d;font-weight:800}
+table.pg td.ok{color:var(--emk);font-weight:800;background:none}
+table.pg td.fl{color:var(--pki);background:var(--pk);font-weight:800}
+.perm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.perm fieldset{border:1px solid var(--line);border-radius:12px;padding:6px 8px 8px;margin:0;background:var(--card)}
+.perm legend{font-size:12.5px;color:var(--mut);font-weight:700;padding:0 4px}
+.perm .seg{margin:2px 0 0;gap:4px;flex-wrap:nowrap}
+.perm .seg button{min-width:0;flex:1;padding:0;font-family:"Cascadia Mono",Consolas,monospace}
+.perm .seg button[aria-pressed=true]{background:var(--em);color:#04140d;border-color:var(--em)}
+.big{font:800 28px/1.1 "Cascadia Mono",Consolas,monospace;letter-spacing:.04em;margin:10px 0 2px}
+
+/* repaso */
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:44px;list-style-position:outside;margin-left:14px;padding-left:6px}
+details>div{padding:0 14px 12px;color:var(--ink)}
+details[open] summary{color:var(--emk)}
+footer{padding:26px 0 70px;color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<a id="up" href="#indice" aria-label="Volver al índice">↑</a>
+
+<header id="top">
+<div class="in">
+<p class="kick">Informática 6 · Sistemas operativos y Linux · para leer desde el celular</p>
+<h1>El sistema operativo, explicado simple</h1>
+<p class="lead">Primero la foto completa: cómo se conecta todo. Después, cada tema por separado y a fondo, pero contado fácil.</p>
+<figure class="hero">
+<svg viewBox="0 0 360 262" role="img" aria-label="Esquema en tres pisos: arriba los programas, en el medio el sistema operativo con procesos, memoria, archivos y entrada/salida, abajo el hardware con CPU, RAM, disco y teclado. Los programas bajan al sistema operativo con llamadas al sistema y el hardware sube con interrupciones.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00a86b"/></marker></defs>
+<!-- programas -->
+<text x="8" y="14" font-size="11" font-weight="700" class="t-mut">PISO 1 · Programas (modo usuario)</text>
+<g>
+<rect x="8" y="22" width="106" height="52" rx="7" class="f-card s-ink" stroke-width="1.5"/><rect x="8" y="22" width="106" height="13" rx="7" class="f-c2"/><circle cx="17" cy="28.5" r="2.4" fill="#e0607e"/><circle cx="25" cy="28.5" r="2.4" fill="#f2b632"/><circle cx="33" cy="28.5" r="2.4" fill="#00a86b"/>
+<text x="61" y="59" font-size="12.5" text-anchor="middle" font-weight="700">Navegador</text>
+<rect x="127" y="22" width="106" height="52" rx="7" class="f-card s-ink" stroke-width="1.5"/><rect x="127" y="22" width="106" height="13" rx="7" class="f-c2"/><circle cx="136" cy="28.5" r="2.4" fill="#e0607e"/><circle cx="144" cy="28.5" r="2.4" fill="#f2b632"/><circle cx="152" cy="28.5" r="2.4" fill="#00a86b"/>
+<text x="180" y="59" font-size="12.5" text-anchor="middle" font-weight="700">Word</text>
+<rect x="246" y="22" width="106" height="52" rx="7" fill="#111412"/><text x="256" y="50" font-size="12" font-family="Consolas,monospace" style="fill:#47d9a0;font-family:Consolas,monospace">$ ls -l</text><text x="256" y="65" font-size="12" style="fill:#47d9a0;font-family:Consolas,monospace">$ _</text>
+</g>
+<!-- flechas syscall -->
+<line x1="40" y1="78" x2="40" y2="104" stroke="#00a86b" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="50" y="95" font-size="11.5" class="t-em" font-weight="700">llamada al sistema ↓ (pide)</text>
+<!-- kernel -->
+<rect x="6" y="108" width="348" height="58" rx="11" fill="#00a86b"/>
+<text x="16" y="125" font-size="12" font-weight="800" class="t-dk">PISO 2 · Sistema operativo (kernel)</text>
+<g font-size="11.5" font-weight="700">
+<rect x="14" y="133" width="78" height="24" rx="6" fill="#ffffff"/><text x="53" y="149" text-anchor="middle" class="t-dk">Procesos</text>
+<rect x="98" y="133" width="78" height="24" rx="6" fill="#ffffff"/><text x="137" y="149" text-anchor="middle" class="t-dk">Memoria</text>
+<rect x="182" y="133" width="78" height="24" rx="6" fill="#ffffff"/><text x="221" y="149" text-anchor="middle" class="t-dk">Archivos</text>
+<rect x="266" y="133" width="80" height="24" rx="6" fill="#ffd6e0"/><text x="306" y="149" text-anchor="middle" class="t-dk">E/S</text>
+</g>
+<!-- flechas hardware -->
+<line x1="40" y1="170" x2="40" y2="194" stroke="#00a86b" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="50" y="186" font-size="11.5" class="t-em" font-weight="700">órdenes (driver)</text>
+<line x1="320" y1="196" x2="320" y2="172" stroke="#e0607e" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="310" y="186" font-size="11.5" class="t-pk" font-weight="700" text-anchor="end">interrupción ↑ (avisa)</text>
+<!-- hardware -->
+<text x="8" y="212" font-size="11" font-weight="700" class="t-mut">PISO 3 · Hardware</text>
+<g>
+<!-- cpu -->
+<g class="s-ink" stroke-width="1.5"><path d="M24 222v-4M34 222v-4M44 222v-4M54 222v-4M24 258v4M34 258v4M44 258v4M54 258v4"/></g>
+<rect x="18" y="222" width="42" height="36" rx="4" fill="#111412"/><rect x="27" y="231" width="24" height="18" rx="2" fill="#00a86b"/><text x="39" y="244" font-size="9.5" text-anchor="middle" font-weight="800" class="t-dk">CPU</text>
+<!-- ram -->
+<rect x="78" y="230" width="86" height="22" rx="3" fill="#00a86b"/><g fill="#04140d"><rect x="84" y="234" width="12" height="12" rx="1"/><rect x="100" y="234" width="12" height="12" rx="1"/><rect x="116" y="234" width="12" height="12" rx="1"/><rect x="132" y="234" width="12" height="12" rx="1"/><rect x="148" y="234" width="12" height="12" rx="1"/></g>
+<g fill="#f2b632"><rect x="84" y="252" width="3" height="4"/><rect x="92" y="252" width="3" height="4"/><rect x="100" y="252" width="3" height="4"/><rect x="108" y="252" width="3" height="4"/><rect x="116" y="252" width="3" height="4"/><rect x="124" y="252" width="3" height="4"/><rect x="132" y="252" width="3" height="4"/><rect x="140" y="252" width="3" height="4"/><rect x="148" y="252" width="3" height="4"/><rect x="156" y="252" width="3" height="4"/></g>
+<text x="121" y="225" font-size="10.5" text-anchor="middle" font-weight="700">RAM</text>
+<!-- disco -->
+<ellipse cx="214" cy="240" rx="30" ry="17" class="f-c2 s-ink" stroke-width="1.5"/><ellipse cx="214" cy="240" rx="6" ry="3.4" class="f-ink"/><path d="M214 240 L238 231" stroke="#e0607e" stroke-width="3" stroke-linecap="round"/><circle cx="240" cy="230" r="3" fill="#e0607e"/>
+<text x="214" y="219" font-size="10.5" text-anchor="middle" font-weight="700">Disco</text>
+<!-- teclado -->
+<rect x="268" y="232" width="84" height="26" rx="4" class="f-c2 s-ink" stroke-width="1.5"/>
+<g class="f-ink"><rect x="274" y="237" width="8" height="6" rx="1"/><rect x="285" y="237" width="8" height="6" rx="1"/><rect x="296" y="237" width="8" height="6" rx="1"/><rect x="307" y="237" width="8" height="6" rx="1"/><rect x="318" y="237" width="8" height="6" rx="1"/><rect x="329" y="237" width="8" height="6" rx="1"/><rect x="340" y="237" width="7" height="6" rx="1"/><rect x="285" y="247" width="52" height="6" rx="1"/></g>
+<text x="310" y="226" font-size="10.5" text-anchor="middle" font-weight="700">Teclado, pantalla…</text>
+</g>
+</svg>
+</figure>
+</div>
+</header>
+
+<nav id="indice" aria-label="Índice">
+<div class="scroll">
+<a href="#mapa">Mapa general</a><a href="#viaje">Cómo se conecta</a><a href="#t-so">El SO</a><a href="#t-llamadas">Llamadas e interrupciones</a><a href="#t-procesos">Procesos e hilos</a><a href="#t-sincro">Sincronización</a><a href="#t-plan">Planificación</a><a href="#t-memoria">Memoria</a><a href="#t-reemplazo">Reemplazo</a><a href="#t-archivos">Archivos</a><a href="#t-discos">Discos</a><a href="#t-es">Entrada/Salida</a><a href="#t-linux">Linux</a><a href="#repaso">Repaso</a>
+</div>
+</nav>
+
+<main>
+<!-- ================= PARTE 1 ================= -->
+<section id="mapa">
+<h2>La idea en un minuto</h2>
+<p>Pensá la computadora como un <b>restaurante</b>. La cocina es el hardware, los clientes son los programas y el sistema operativo es el <b>gerente</b>. Los clientes nunca entran a la cocina: le piden todo al gerente, y él decide quién usa qué y cuándo.</p>
+<p>El gerente tiene dos trabajos, y todo el programa de la materia sale de estos dos:</p>
+<div class="vs">
+<div><h4>Esconder lo difícil</h4>Vos decís "guardá este archivo" y listo. No sabés en qué sector del disco quedó ni cómo se habla con el disco. Esto se llama <b>máquina extendida</b> o <b>abstracción</b>.</div>
+<div><h4>Repartir lo que hay</h4>Hay una sola CPU, poca RAM, un disco. Él arma turnos y reparte el espacio. Esto se llama <b>administrador de recursos</b>.</div>
+</div>
+
+<h3>Todo el diccionario del restaurante</h3>
+<p>Si te acordás de esta tabla, te acordás de la materia. Cada fila es un tema.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>En el restaurante</th><th>En la compu</th><th>Tema</th></tr></thead>
+<tbody>
+<tr><td>El gerente</td><td>Sistema operativo (kernel)</td><td><a href="#t-so">El SO</a></td></tr>
+<tr><td>Un cliente que llama al gerente</td><td>Llamada al sistema</td><td><a href="#t-llamadas">Llamadas</a></td></tr>
+<tr><td>El timbre de la cocina: "¡está listo!"</td><td>Interrupción</td><td><a href="#t-llamadas">Interrupciones</a></td></tr>
+<tr><td>Un pedido que se está cocinando</td><td>Proceso</td><td><a href="#t-procesos">Procesos</a></td></tr>
+<tr><td>La ficha del pedido</td><td>PCB (bloque de control)</td><td><a href="#t-procesos">Procesos</a></td></tr>
+<tr><td>Varios cocineros en un mismo pedido</td><td>Hilos</td><td><a href="#t-procesos">Hilos</a></td></tr>
+<tr><td>Dos cocineros que agarran el mismo cuchillo</td><td>Condición de carrera / interbloqueo</td><td><a href="#t-sincro">Sincronización</a></td></tr>
+<tr><td>La hornalla (una sola) y los turnos</td><td>CPU y planificador</td><td><a href="#t-plan">Planificación</a></td></tr>
+<tr><td>La mesada donde se trabaja</td><td>Memoria RAM</td><td><a href="#t-memoria">Memoria</a></td></tr>
+<tr><td>Sacar algo de la mesada para hacer lugar</td><td>Reemplazo de páginas</td><td><a href="#t-reemplazo">Reemplazo</a></td></tr>
+<tr><td>El recetario ordenado en carpetas</td><td>Archivos y directorios</td><td><a href="#t-archivos">Archivos</a></td></tr>
+<tr><td>El depósito, grande y lento</td><td>Disco</td><td><a href="#t-discos">Discos</a></td></tr>
+<tr><td>Los mozos que hablan con cada aparato</td><td>Drivers, E/S, DMA</td><td><a href="#t-es">Entrada/Salida</a></td></tr>
+<tr><td>Las reglas de la casa (quién entra a dónde)</td><td>Usuarios y permisos en Linux</td><td><a href="#t-linux">Linux</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Dos modos: el que pide y el que puede</h3>
+<div class="vs">
+<div><h4>Modo usuario</h4>Donde corren tus programas. <b>No pueden</b> tocar el hardware directo ni la memoria de otro. Si quieren algo, piden.</div>
+<div><h4>Modo kernel</h4>Donde corre el sistema operativo. <b>Puede todo</b>: todas las instrucciones, toda la memoria, todos los aparatos.</div>
+</div>
+<p>La única puerta entre los dos pisos es la <b>llamada al sistema</b> (de arriba hacia abajo) y la <b>interrupción</b> o la <b>excepción</b> (que también hacen entrar al kernel). Eso es exactamente lo que muestra el dibujo de arriba.</p>
+</section>
+
+<section id="viaje">
+<h2>Cómo se conecta todo: el viaje de un <code>read()</code></h2>
+<p>La mejor forma de ver que los temas no están sueltos es seguir <b>una sola acción</b>: tu programa quiere leer un archivo del disco. En ese viaje aparecen casi todos los temas de la materia, uno detrás del otro.</p>
+<ol class="steps">
+<li><b>Tu programa pide.</b> Está en ejecución, en modo usuario. Llama a <code>read(archivo, buffer, cantidad)</code>. Eso es una <b>llamada al sistema</b>: una instrucción especial (TRAP) que lo pasa a <b>modo kernel</b>.<br><small>Temas: <a href="#t-llamadas">llamadas al sistema</a>, <a href="#t-so">modos</a></small></li>
+<li><b>El sistema de archivos busca dónde está.</b> Con el nombre encuentra el <b>i-nodo</b> (la ficha del archivo), y ahí dice en qué <b>bloques del disco</b> están los datos.<br><small>Tema: <a href="#t-archivos">archivos</a></small></li>
+<li><b>Baja por las capas de E/S hasta el driver.</b> El <b>driver</b> del disco escribe la orden ("traeme el bloque 5000") en los registros del <b>controlador</b> del disco.<br><small>Tema: <a href="#t-es">entrada/salida</a></small></li>
+<li><b>El proceso se queda esperando.</b> El disco tarda milisegundos: para la CPU es una eternidad. El proceso pasa de <b>ejecución</b> a <b>bloqueado</b>.<br><small>Tema: <a href="#t-procesos">estados de un proceso</a></small></li>
+<li><b>Entra otro a usar la CPU.</b> El <b>planificador</b> elige a uno de los <b>listos</b>. Se hace un <b>cambio de contexto</b>: se guarda todo en la ficha (PCB) del que se fue.<br><small>Tema: <a href="#t-plan">planificación</a></small></li>
+<li><b>El disco trabaja.</b> Mueve el brazo al cilindro correcto (el orden lo decide el <b>algoritmo del brazo</b>) y lee. El <b>DMA</b> copia los datos a la RAM sin molestar a la CPU.<br><small>Temas: <a href="#t-discos">discos</a>, <a href="#t-es">DMA</a></small></li>
+<li><b>Suena el timbre.</b> Cuando termina, el disco manda una <b>interrupción</b>. El manejador de interrupciones avisa, y el proceso pasa de <b>bloqueado</b> a <b>listo</b>.<br><small>Temas: <a href="#t-llamadas">interrupciones</a>, <a href="#t-procesos">estados</a></small></li>
+<li><b>Le vuelve a tocar.</b> Cuando el planificador lo elige, sigue desde donde estaba, con los datos ya en su memoria. Si quiere tocar una página que no está en RAM, hay un <b>fallo de página</b> y quizás hay que <b>echar a otra página</b>.<br><small>Temas: <a href="#t-memoria">memoria</a>, <a href="#t-reemplazo">reemplazo</a></small></li>
+<li><b>Y todo eso lo ves en Linux.</b> Con <code>ps</code> ves el estado del proceso, con <code>ls -l</code> los permisos que el kernel revisó en el paso 2, y con <code>kill</code> le mandás señales.<br><small>Tema: <a href="#t-linux">Linux</a></small></li>
+</ol>
+<div class="ans"><b>La idea que une todo</b>El sistema operativo existe para que la CPU <b>nunca esté sin hacer nada</b> mientras otros esperan, y para que <b>nadie pise a nadie</b>. Cada tema es una parte de eso: los procesos y la planificación reparten la CPU, la memoria reparte la RAM, los archivos y la E/S esconden los aparatos, y los permisos protegen.</div>
+</section>
+</main>
+
+<div class="part"><div class="in">
+<h2>Ahora, tema por tema</h2>
+<p>Cada tema arranca con una frase que lo resume. Después vienen una comparación con algo de la vida real, el detalle y las trampas típicas de examen. Al final, la respuesta lista para decir si te lo preguntan.</p>
+</div></div>
+
+<main>
+
+<!-- ================= TEMA 1 ================= -->
+<section id="t-so">
+<span class="tnum">Tema 1 de 11</span>
+<h2>Qué es un sistema operativo</h2>
+<div class="one"><b>En una frase</b>Es el programa que está entre tus programas y el hardware. Les da una versión <b>más fácil</b> de la máquina y <b>reparte</b> los recursos entre todos.</div>
+
+<h3>Las dos miradas (pregunta clásica)</h3>
+<div class="vs">
+<div><h4>Máquina extendida</h4>Mirada <b>de arriba hacia abajo</b>. Esconde el hardware feo y muestra abstracciones lindas: <b>archivos</b> en vez de sectores, <b>procesos</b> en vez de registros de la CPU.</div>
+<div><h4>Administrador de recursos</h4>Mirada <b>de abajo hacia arriba</b>. Reparte de dos formas: <b>en el tiempo</b> (la CPU, por turnos) y <b>en el espacio</b> (la RAM y el disco, por pedazos).</div>
+</div>
+
+<h3>Qué es kernel y qué no</h3>
+<p>El <b>kernel</b> (núcleo) es la parte que corre en <b>modo kernel</b>. La terminal (shell), el escritorio, el navegador y el explorador de archivos son <b>programas de usuario</b>: usan al sistema operativo, pero no son el sistema operativo.</p>
+<div class="trap"><b>Trampa</b>"La shell es parte del kernel" es falso. La shell es un programa más, que corre en modo usuario y hace llamadas al sistema.</div>
+
+<h3>Cómo fue evolucionando</h3>
+<ol class="steps">
+<li><b>Tubos de vacío (1945–55).</b> No había sistema operativo. Se programaba enchufando cables.</li>
+<li><b>Transistores (1955–65).</b> <b>Procesamiento por lotes</b>: se juntaban trabajos en una cinta y se corrían uno detrás del otro.</li>
+<li><b>Circuitos integrados (1965–80).</b> Aparece la <b>multiprogramación</b>: varios programas en memoria y, mientras uno espera al disco, otro usa la CPU. También aparecen el <b>spooling</b> y el <b>tiempo compartido</b> (muchas terminales, turnos cortitos, y cada usuario siente que la máquina es suya).</li>
+<li><b>Computadoras personales (1980–hoy).</b> Interfaces gráficas, redes, después celulares.</li>
+</ol>
+<div class="vs three">
+<div><h4>Monoprogramación</h4>Un solo programa en memoria. Si espera al disco, la CPU queda sin hacer nada.</div>
+<div><h4>Multiprogramación</h4>Varios en memoria. Si uno espera, la CPU pasa a otro. El objetivo es <b>usar la CPU al máximo</b>.</div>
+<div><h4>Tiempo compartido</h4>Multiprogramación + turnos cortos con reloj. El objetivo es <b>responder rápido</b> a cada usuario.</div>
+</div>
+
+<h3>Tipos de sistemas operativos</h3>
+<p>De mainframe (miles de trabajos), de servidor, multiprocesador, de computadora personal, de celular, embebidos (lavarropas, auto), de sensores, <b>de tiempo real</b> y de tarjetas inteligentes.</p>
+<p>Tiempo real: lo importante es <b>cumplir el plazo</b>. Si es <b>duro</b>, llegar tarde es una falla grave (el freno ABS). Si es <b>suave</b>, se tolera algún atraso (un video que se traba un poquito).</p>
+
+<h3>Cómo está armado por dentro</h3>
+<figure class="fig">
+<svg viewBox="0 0 340 150" role="img" aria-label="Comparación: monolítico con todo dentro del kernel, en capas apiladas, y microkernel con solo lo mínimo en el kernel y el resto como procesos de usuario.">
+<g font-size="11" font-weight="700">
+<text x="55" y="14" text-anchor="middle">Monolítico</text>
+<text x="170" y="14" text-anchor="middle">Capas</text>
+<text x="285" y="14" text-anchor="middle">Microkernel</text>
+</g>
+<line x1="0" y1="62" x2="340" y2="62" stroke-dasharray="4 3" class="s-mut"/>
+<text x="338" y="58" font-size="9.5" text-anchor="end" class="t-mut">usuario ↑ · kernel ↓</text>
+<!-- mono -->
+<rect x="18" y="28" width="74" height="22" rx="5" class="f-c2 s-ink"/><text x="55" y="43" font-size="10" text-anchor="middle">programas</text>
+<rect x="10" y="70" width="90" height="72" rx="8" fill="#00a86b"/>
+<g font-size="9.5" class="t-dk" text-anchor="middle"><text x="55" y="88" class="t-dk">procesos · memoria</text><text x="55" y="104" class="t-dk">archivos · red</text><text x="55" y="120" class="t-dk">drivers · todo</text><text x="55" y="136" class="t-dk">en un bloque</text></g>
+<!-- capas -->
+<rect x="128" y="28" width="84" height="22" rx="5" class="f-c2 s-ink"/><text x="170" y="43" font-size="10" text-anchor="middle">programas</text>
+<g><rect x="128" y="70" width="84" height="16" rx="3" fill="#00a86b" opacity=".55"/><rect x="128" y="88" width="84" height="16" rx="3" fill="#00a86b" opacity=".7"/><rect x="128" y="106" width="84" height="16" rx="3" fill="#00a86b" opacity=".85"/><rect x="128" y="124" width="84" height="16" rx="3" fill="#00a86b"/></g>
+<g font-size="9" text-anchor="middle"><text x="170" y="81" class="t-dk">E/S</text><text x="170" y="99" class="t-dk">memoria</text><text x="170" y="117" class="t-dk">procesos</text><text x="170" y="135" class="t-dk">hardware</text></g>
+<!-- micro -->
+<g><rect x="240" y="24" width="44" height="16" rx="4" fill="#ffd6e0"/><rect x="290" y="24" width="44" height="16" rx="4" fill="#ffd6e0"/><rect x="240" y="42" width="44" height="16" rx="4" fill="#ffd6e0"/><rect x="290" y="42" width="44" height="16" rx="4" fill="#ffd6e0"/></g>
+<g font-size="9" text-anchor="middle" class="t-dk"><text x="262" y="35" class="t-dk">archivos</text><text x="312" y="35" class="t-dk">drivers</text><text x="262" y="53" class="t-dk">red</text><text x="312" y="53" class="t-dk">programas</text></g>
+<rect x="255" y="100" width="64" height="26" rx="6" fill="#00a86b"/><text x="287" y="117" font-size="9.5" text-anchor="middle" class="t-dk">mínimo</text>
+</svg>
+<figcaption>En el monolítico todo vive en el kernel. En el microkernel casi todo es un proceso de usuario (rosa) que se comunica con mensajes.</figcaption>
+</figure>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Estructura</th><th>Cómo es</th><th>Bueno</th><th>Malo</th></tr></thead>
+<tbody>
+<tr><td><b>Monolítica</b></td><td>Todo el SO es un gran programa en modo kernel</td><td>Rápido (todo se llama directo)</td><td>Un error en un driver tira todo el sistema. Ej: Linux</td></tr>
+<tr><td><b>Capas</b></td><td>Pisos, y cada uno usa solo al de abajo</td><td>Ordenado, fácil de probar</td><td>Difícil decidir qué va en cada capa; más lento</td></tr>
+<tr><td><b>Microkernel</b></td><td>En el kernel solo lo mínimo; drivers y archivos como procesos de usuario</td><td>Muy confiable: si falla un driver, se reinicia solo</td><td>Más lento por los mensajes. Ej: MINIX 3</td></tr>
+<tr><td><b>Cliente-servidor</b></td><td>Procesos servidores que atienden pedidos de procesos clientes</td><td>Sirve para sistemas distribuidos</td><td>Mucho intercambio de mensajes</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Máquinas virtuales</h3>
+<p>Un <b>hipervisor</b> hace creer a varios sistemas operativos que cada uno tiene una computadora entera para él.</p>
+<div class="vs">
+<div><h4>Hipervisor tipo 1</h4>Corre <b>directo sobre el hardware</b>, no hay otro sistema abajo. Para servidores. Ej: VMware ESXi, Hyper-V, Xen.</div>
+<div><h4>Hipervisor tipo 2</h4>Corre <b>como un programa</b> arriba de un sistema anfitrión. Ej: VirtualBox, VMware Workstation.</div>
+</div>
+<div class="vs">
+<div><h4>WSL 1</h4><b>Traduce</b> las llamadas al sistema de Linux a llamadas de Windows. No hay un kernel Linux de verdad.</div>
+<div><h4>WSL 2</h4>Corre un <b>kernel Linux real</b> dentro de una máquina virtual liviana (Hyper-V). Es más compatible.</div>
+</div>
+<div class="ans"><b>Si te lo preguntan</b>"El sistema operativo cumple dos funciones: como máquina extendida, oculta la complejidad del hardware y ofrece abstracciones como archivos y procesos; como administrador de recursos, reparte la CPU en el tiempo y la memoria y el disco en el espacio entre los programas, de forma ordenada y protegida."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-llamadas">Llamadas al sistema</a><a href="#t-procesos">Procesos</a><a href="#t-memoria">Memoria</a></div>
+</section>
+
+<!-- ================= TEMA 2 ================= -->
+<section id="t-llamadas">
+<span class="tnum">Tema 2 de 11</span>
+<h2>Llamadas al sistema, interrupciones y excepciones</h2>
+<div class="one"><b>En una frase</b>Son las tres formas de "despertar" al kernel. La <b>llamada</b> la hace el programa a propósito, la <b>interrupción</b> viene de un aparato y la <b>excepción</b> sale de un error al ejecutar una instrucción.</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Qué</th><th>Quién la provoca</th><th>¿Cuándo?</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><td><b>Llamada al sistema</b></td><td>El programa, a propósito (instrucción TRAP)</td><td>Cuando el programa quiere</td><td><code>read</code>, <code>fork</code>, <code>open</code></td></tr>
+<tr><td><b>Interrupción</b></td><td>Un dispositivo de hardware</td><td>En cualquier momento (asíncrona)</td><td>Terminó el disco, tocaste una tecla, tic del reloj</td></tr>
+<tr><td><b>Excepción</b></td><td>La CPU, al ejecutar una instrucción que falla</td><td>Justo en esa instrucción (síncrona)</td><td>Dividir por cero, dirección inválida, <b>fallo de página</b></td></tr>
+</tbody>
+</table>
+</div>
+<div class="ana"><b>Como en el restaurante:</b> la llamada es el cliente que levanta la mano para pedir. La interrupción es el timbre de la cocina que suena cuando algo está listo. La excepción es el cliente que tira el vaso: hay que frenar y atenderlo ya.</div>
+
+<h3>Los pasos de una llamada al sistema: <code>read(fd, buffer, n)</code></h3>
+<ol class="steps">
+<li>El programa pone los <b>parámetros en la pila</b> (pasos 1 a 3: n, buffer, fd).</li>
+<li>Llama a la <b>función de biblioteca</b> <code>read</code> (paso 4).</li>
+<li>La biblioteca pone el <b>número de la llamada</b> en un registro (paso 5).</li>
+<li>Ejecuta <b>TRAP</b>: pasa a <b>modo kernel</b> y salta a una dirección fija del kernel (paso 6).</li>
+<li>El kernel mira el número y, en una <b>tabla</b>, busca qué manejador corresponde (paso 7).</li>
+<li>Corre el <b>manejador</b> de la llamada, que hace el trabajo de verdad (paso 8).</li>
+<li>Vuelve a la biblioteca, ya en modo usuario (paso 9), y de ahí al programa (paso 10).</li>
+<li>El programa <b>limpia la pila</b> y sigue (paso 11).</li>
+</ol>
+
+<h3>Los pasos de una interrupción</h3>
+<ol class="steps">
+<li>El driver le da una orden al <b>controlador</b> del dispositivo ("leé este bloque").</li>
+<li>Cuando termina, el controlador avisa al <b>controlador de interrupciones</b> por una línea de bus.</li>
+<li>Si la puede atender, el controlador de interrupciones le avisa a la CPU y pone en el bus el <b>número del dispositivo</b>.</li>
+<li>La CPU <b>guarda</b> el contador de programa y el estado, pasa a modo kernel y usa ese número en el <b>vector de interrupciones</b> para saltar al manejador.</li>
+<li>El manejador atiende, avisa que terminó y la CPU <b>vuelve</b> a lo que estaba haciendo.</li>
+</ol>
+<div class="trap"><b>Trampa</b>El <b>fallo de página</b> es una <b>excepción</b>, no una interrupción. Lo provoca la propia instrucción que intentó tocar una página que no está en RAM.</div>
+
+<h3>Llamadas al sistema de POSIX que conviene conocer</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Para</th><th>Llamadas</th></tr></thead>
+<tbody>
+<tr><td>Procesos</td><td><code>fork</code> (crea una copia), <code>execve</code> (reemplaza el programa), <code>waitpid</code> (espera al hijo), <code>exit</code></td></tr>
+<tr><td>Archivos</td><td><code>open</code>, <code>close</code>, <code>read</code>, <code>write</code>, <code>lseek</code> (moverse), <code>stat</code> (atributos)</td></tr>
+<tr><td>Directorios</td><td><code>mkdir</code>, <code>rmdir</code>, <code>link</code>, <code>unlink</code>, <code>mount</code>, <code>umount</code></td></tr>
+<tr><td>Otras</td><td><code>chdir</code>, <code>chmod</code>, <code>kill</code> (manda señal), <code>time</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="ans"><b>Si te lo preguntan</b>"Una llamada al sistema es la forma en que un programa de usuario pide un servicio al kernel. Se ejecuta una instrucción TRAP que cambia a modo kernel; el kernel busca en una tabla el manejador según el número de llamada, lo ejecuta y devuelve el control al programa en modo usuario."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-es">Capas de E/S</a><a href="#t-memoria">Fallo de página</a><a href="#t-plan">Reloj y quantum</a></div>
+</section>
+
+<!-- ================= TEMA 3 ================= -->
+<section id="t-procesos">
+<span class="tnum">Tema 3 de 11</span>
+<h2>Procesos e hilos</h2>
+<div class="one"><b>En una frase</b>Un <b>proceso</b> es un programa <b>en ejecución</b>, con todo lo que necesita para correr. Un <b>hilo</b> es una línea de ejecución dentro de un proceso; varios hilos comparten la memoria del mismo proceso.</div>
+<div class="ana"><b>La receta y la torta:</b> el <b>programa</b> es la receta escrita, quieta en el disco. El <b>proceso</b> es hacer la torta: tiene ingredientes en la mesada, el horno encendido y un "voy por el paso 4". Con una misma receta podés tener dos tortas en marcha: <b>dos procesos</b> del mismo programa.</div>
+
+<h3>Por qué tener varios procesos: la fórmula 1 − pⁿ</h3>
+<p>Si un proceso pasa una fracción <b>p</b> de su tiempo esperando E/S, la probabilidad de que <b>todos</b> los <b>n</b> procesos estén esperando a la vez es pⁿ. Entonces la CPU se usa <b>1 − pⁿ</b> del tiempo. Con p = 0,8 (80 % esperando):</p>
+<div class="bars">
+<div class="bar"><span>1 proceso</span><i style="width:20%"></i><span>20 %</span></div>
+<div class="bar"><span>2 procesos</span><i style="width:36%"></i><span>36 %</span></div>
+<div class="bar"><span>4 procesos</span><i style="width:59%"></i><span>59 %</span></div>
+<div class="bar"><span>10 procesos</span><i style="width:89%"></i><span>89 %</span></div>
+</div>
+<p>Moraleja: <b>más procesos en memoria → la CPU está ocupada más tiempo</b>. Por eso importa tanto la memoria.</p>
+
+<h3>Cuándo nace y cuándo muere un proceso</h3>
+<div class="vs">
+<div><h4>Se crea por…</h4><ul><li>el arranque del sistema</li><li>una llamada de otro proceso (<code>fork</code>)</li><li>un usuario que abre un programa</li><li>un trabajo por lotes que empieza</li></ul></div>
+<div><h4>Termina por…</h4><ul><li>salida normal (voluntaria)</li><li>salida por error (voluntaria)</li><li>error fatal (involuntaria)</li><li>otro proceso lo mata (<code>kill</code>)</li></ul></div>
+</div>
+<p>En UNIX, <code>fork</code> crea un <b>hijo idéntico</b> al padre (una copia), y después el hijo suele hacer <code>exec</code> para cambiar a otro programa. Así se forma un <b>árbol de procesos</b>; en Linux la raíz es <b>init/systemd</b>, con PID 1.</p>
+
+<h3>Los tres estados (lo más preguntado)</h3>
+<figure class="fig">
+<svg viewBox="0 0 340 190" role="img" aria-label="Diagrama de estados: listo, en ejecución y bloqueado, con las cuatro transiciones numeradas.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="f-ink"/></marker></defs>
+<rect x="10" y="20" width="110" height="40" rx="20" fill="#00a86b"/><text x="65" y="45" text-anchor="middle" font-weight="800" font-size="13" class="t-dk">En ejecución</text>
+<rect x="220" y="20" width="110" height="40" rx="20" class="f-c2 s-ink" stroke-width="1.5"/><text x="275" y="45" text-anchor="middle" font-weight="800" font-size="13">Listo</text>
+<rect x="115" y="134" width="110" height="40" rx="20" fill="#ffd6e0"/><text x="170" y="159" text-anchor="middle" font-weight="800" font-size="13" class="t-dk">Bloqueado</text>
+<g class="s-ink" stroke-width="1.6" fill="none" marker-end="url(#a2)">
+<path d="M122 32 Q170 10 218 32"/>
+<path d="M218 50 Q170 70 122 50"/>
+<path d="M55 62 Q70 130 112 150"/>
+<path d="M228 150 Q275 130 275 64"/>
+</g>
+<g font-size="10.5">
+<text x="170" y="12" text-anchor="middle">② se le acabó el turno</text>
+<text x="170" y="80" text-anchor="middle">③ el planificador lo elige</text>
+<text x="18" y="112">① espera E/S</text>
+<text x="322" y="112" text-anchor="end">④ llegó el dato</text>
+</g>
+</svg>
+<figcaption>De bloqueado <b>nunca</b> se pasa directo a ejecución: primero hay que volver a listo.</figcaption>
+</figure>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Transición</th><th>Qué pasó</th><th>Quién la causa</th></tr></thead>
+<tbody>
+<tr><td>① Ejecución → Bloqueado</td><td>Necesita algo que no está (dato del disco, tecla)</td><td>El propio proceso</td></tr>
+<tr><td>② Ejecución → Listo</td><td>Se terminó su turno (quantum) o llegó uno más importante</td><td>El planificador</td></tr>
+<tr><td>③ Listo → Ejecución</td><td>Le toca usar la CPU</td><td>El planificador</td></tr>
+<tr><td>④ Bloqueado → Listo</td><td>Llegó lo que esperaba (avisa una interrupción)</td><td>Un evento externo</td></tr>
+</tbody>
+</table>
+</div>
+<p>Listo y bloqueado <b>parecen</b> lo mismo porque ninguno de los dos corre, pero no lo son. <b>Listo</b> = podría correr y solo le falta la CPU. <b>Bloqueado</b> = aunque le des la CPU, no puede avanzar.</p>
+
+<h3>La ficha del proceso: el PCB</h3>
+<p>El sistema guarda una <b>tabla de procesos</b> con una entrada por proceso: el <b>PCB</b> (bloque de control de proceso). Es lo que permite sacar a un proceso de la CPU y retomarlo después como si nada.</p>
+<div class="vs three">
+<div><h4>Para el proceso</h4>PID, estado, prioridad, <b>contador de programa</b>, registros, puntero de pila, proceso padre, tiempo de CPU usado.</div>
+<div><h4>Para la memoria</h4>Dónde está su tabla de páginas o de segmentos.</div>
+<div><h4>Para los archivos</h4>Directorio actual, archivos abiertos (descriptores), usuario (UID) y grupo (GID).</div>
+</div>
+<p><b>Cambio de contexto</b> = guardar el estado del que sale en su PCB y cargar el del que entra. Es trabajo "inútil" (no avanza ningún programa), por eso no conviene hacerlo demasiado seguido.</p>
+
+<h3>Hilos: varios cocineros en la misma torta</h3>
+<p>Ejemplo: un procesador de textos. Un hilo atiende el <b>teclado</b>, otro <b>acomoda las páginas</b> y otro <b>guarda</b> cada tanto. Los tres trabajan sobre el mismo documento, que está en la memoria compartida.</p>
+<div class="vs">
+<div><h4>Comparten (es del proceso)</h4>Espacio de direcciones (la memoria), variables globales, archivos abiertos, procesos hijos, señales.</div>
+<div><h4>Es propio de cada hilo</h4>Contador de programa, registros, <b>pila</b> y estado.</div>
+</div>
+<p>Por qué usar hilos: comparten datos sin esfuerzo, se crean <b>mucho más rápido</b> que un proceso (10 a 100 veces) y, si uno se bloquea, los otros siguen.</p>
+<div class="vs">
+<div><h4>Hilos de usuario</h4>Los maneja una biblioteca; <b>el kernel no los ve</b>. Cambiar de hilo es rapidísimo. Pero si uno hace una llamada que bloquea, <b>se bloquea todo el proceso</b>.</div>
+<div><h4>Hilos de kernel</h4>El kernel los conoce y los planifica. Si uno se bloquea, <b>los otros siguen</b>. Crearlos y cambiarlos cuesta más (hay que entrar al kernel).</div>
+</div>
+
+<h3>En Linux: estados de <code>ps</code>, zombis y huérfanos</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Letra</th><th>Significa</th></tr></thead>
+<tbody>
+<tr><td><b>R</b></td><td>Corriendo o listo (running)</td></tr>
+<tr><td><b>S</b></td><td>Durmiendo, esperando algo (se puede interrumpir)</td></tr>
+<tr><td><b>D</b></td><td>Esperando E/S de disco, no se puede interrumpir</td></tr>
+<tr><td><b>T</b></td><td>Detenido (por ejemplo, con Ctrl+Z)</td></tr>
+<tr><td><b>Z</b></td><td>Zombi</td></tr>
+</tbody>
+</table>
+</div>
+<div class="vs">
+<div><h4>Zombi</h4>Ya <b>terminó</b>, pero el padre todavía no leyó cómo terminó (no hizo <code>wait</code>). Queda solo su entrada en la tabla.</div>
+<div><h4>Huérfano</h4>El <b>padre murió antes</b> que él. Lo adopta <b>init/systemd</b> (PID 1).</div>
+</div>
+<div class="ans"><b>Si te lo preguntan</b>"Un proceso es un programa en ejecución: incluye el código, los datos, la pila, los registros y el contador de programa. Puede estar en ejecución, listo o bloqueado. El sistema guarda su información en el PCB para poder suspenderlo y reanudarlo. Los hilos son flujos de ejecución dentro de un proceso que comparten su memoria y sus recursos, pero cada uno tiene su propia pila, registros y contador de programa."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-plan">Planificación</a><a href="#t-sincro">Sincronización</a><a href="#t-linux">ps y kill</a></div>
+</section>
+
+<!-- ================= TEMA 4 ================= -->
+<section id="t-sincro">
+<span class="tnum">Tema 4 de 11</span>
+<h2>Sincronización e interbloqueo</h2>
+<div class="one"><b>En una frase</b>Cuando dos procesos o hilos tocan <b>lo mismo</b> al mismo tiempo, el resultado puede salir mal. Hay que hacer que <b>entren de a uno</b>, pero sin que se queden <b>esperándose para siempre</b>.</div>
+
+<h3>Condición de carrera</h3>
+<p>Tenés $100 en una cuenta compartida. Dos personas depositan $10 a la vez:</p>
+<ol class="steps">
+<li>A lee el saldo: <b>100</b>.</li>
+<li>Justo ahí el planificador le saca la CPU a A. Entra B y lee el saldo: <b>100</b>.</li>
+<li>B suma 10 y guarda <b>110</b>.</li>
+<li>Vuelve A, que tenía "100" guardado, suma 10 y guarda <b>110</b>.</li>
+</ol>
+<p>Tendría que haber <b>120</b>: se perdió un depósito. El resultado depende de <b>quién corre primero</b>. Eso es una <b>condición de carrera</b>.</p>
+
+<h3>Región crítica y sus 4 condiciones</h3>
+<p>La <b>región crítica</b> es el pedazo de código que toca lo compartido. Para que una solución sea buena:</p>
+<ol class="steps">
+<li><b>Nunca</b> dos procesos dentro de su región crítica a la vez (exclusión mutua).</li>
+<li>No suponer nada sobre la <b>velocidad</b> ni la <b>cantidad de CPUs</b>.</li>
+<li>Un proceso que está <b>fuera</b> de su región crítica no puede bloquear a otro.</li>
+<li>Ningún proceso debe esperar <b>para siempre</b> para entrar.</li>
+</ol>
+
+<h3>Soluciones, de la peor a la mejor</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Solución</th><th>Idea</th><th>Problema</th></tr></thead>
+<tbody>
+<tr><td>Deshabilitar interrupciones</td><td>Nadie puede sacarte la CPU</td><td>Peligroso en manos de un usuario; no sirve con varias CPUs</td></tr>
+<tr><td>Variable candado</td><td>Una variable 0/1 dice si está ocupado</td><td>Leer el candado y cerrarlo no es atómico: tiene la misma carrera</td></tr>
+<tr><td>Alternancia estricta</td><td>Turnos fijos: A, B, A, B</td><td>Espera activa, y rompe la condición 3</td></tr>
+<tr><td>Peterson / TSL</td><td>Algoritmo o instrucción <b>atómica</b> de hardware</td><td>Funcionan, pero con <b>espera activa</b>: gastan CPU preguntando</td></tr>
+<tr><td><b>Semáforos, mutex, monitores</b></td><td>El proceso <b>duerme</b> mientras espera</td><td>Bien usados, ninguno. Mal usados, interbloqueo</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Semáforos, explicado fácil</h3>
+<p>Un semáforo es un <b>contador de permisos</b> con dos operaciones que nunca se interrumpen a la mitad (son <b>atómicas</b>):</p>
+<div class="vs">
+<div><h4>down (P, "esperar")</h4>Si el contador es mayor que 0, le resta 1 y sigue. Si es 0, <b>se duerme</b> hasta que haya lugar.</div>
+<div><h4>up (V, "avisar")</h4>Suma 1. Si había alguien dormido esperando, <b>despierta a uno</b>.</div>
+</div>
+<p>Un <b>mutex</b> es un semáforo que solo vale 0 o 1: un candado.</p>
+<h4>Productor–consumidor (con un búfer de N lugares)</h4>
+<pre><code>mutex = 1    vacias = N    llenas = 0
+
+productor:                 consumidor:
+  down(vacias)               down(llenas)
+  down(mutex)                down(mutex)
+  meter item                 sacar item
+  up(mutex)                  up(mutex)
+  up(llenas)                 up(vacias)</code></pre>
+<div class="trap"><b>Trampa</b>Si el productor hace <code>down(mutex)</code> <b>antes</b> de <code>down(vacias)</code> y el búfer está lleno, se duerme con el candado puesto. El consumidor nunca puede entrar a sacar: <b>interbloqueo</b>. El orden de los <code>down</code> importa.</div>
+<p><b>Monitores:</b> el lenguaje se encarga de que solo uno esté adentro a la vez, y se usan <b>variables de condición</b> (<code>wait</code> y <code>signal</code>). <b>Paso de mensajes:</b> <code>send</code> y <code>receive</code>, útil cuando no hay memoria compartida (por ejemplo, entre computadoras).</p>
+
+<h3>Interbloqueo (deadlock)</h3>
+<div class="ana"><b>Dos autos en un puente angosto</b> que vienen de frente: ninguno retrocede y ninguno puede avanzar. En la compu: A tiene la impresora y quiere el escáner; B tiene el escáner y quiere la impresora. Esperan para siempre.</div>
+<p>Hacen falta <b>las cuatro condiciones a la vez</b> (condiciones de Coffman):</p>
+<ol class="steps">
+<li><b>Exclusión mutua:</b> cada recurso lo usa uno solo.</li>
+<li><b>Contención y espera:</b> tengo algo y pido más sin soltar lo que tengo.</li>
+<li><b>No expropiación:</b> no te lo pueden sacar a la fuerza.</li>
+<li><b>Espera circular:</b> A espera a B, que espera a A (un círculo).</li>
+</ol>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Estrategia</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><b>Ignorar</b> (algoritmo del avestruz)</td><td>Si pasa muy poco, no vale la pena el costo. Es lo que hacen UNIX y Windows.</td></tr>
+<tr><td><b>Detectar y recuperar</b></td><td>Dejar que pase, detectarlo con un grafo de recursos y salir: matar un proceso, sacarle el recurso o volver atrás.</td></tr>
+<tr><td><b>Evitar</b></td><td>Antes de dar un recurso, ver si el sistema queda en un <b>estado seguro</b> (algoritmo del banquero).</td></tr>
+<tr><td><b>Prevenir</b></td><td>Romper una de las 4 condiciones. Ej: pedir los recursos siempre en el mismo orden rompe la espera circular.</td></tr>
+</tbody>
+</table>
+</div>
+<p><b>Filósofos comensales:</b> 5 filósofos, 5 tenedores, y cada uno necesita los dos de al lado. Si todos agarran el izquierdo a la vez, nadie come: interbloqueo. La solución es que solo coma si <b>ninguno de los dos vecinos está comiendo</b>, revisándolo dentro de una región protegida.</p>
+<div class="ans"><b>Si te lo preguntan</b>"Un interbloqueo es una situación en la que un conjunto de procesos queda esperando un evento que solo puede provocar otro proceso del mismo conjunto. Requiere cuatro condiciones: exclusión mutua, contención y espera, no expropiación y espera circular. Se puede ignorar, detectar y recuperar, evitar o prevenir."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-procesos">Hilos</a><a href="#t-es">Spooling</a></div>
+</section>
+
+<!-- ================= TEMA 5 ================= -->
+<section id="t-plan">
+<span class="tnum">Tema 5 de 11</span>
+<h2>Planificación de la CPU</h2>
+<div class="one"><b>En una frase</b>Hay varios procesos <b>listos</b> y una sola CPU. El <b>planificador</b> decide a quién le toca y por cuánto tiempo.</div>
+
+<h3>Dos tipos de procesos</h3>
+<div class="vs">
+<div><h4>Limitado por CPU</h4>Hace cuentas largas y casi no espera E/S. Ej: comprimir un video.</div>
+<div><h4>Limitado por E/S</h4>Usa un poquito de CPU y enseguida espera al disco o al teclado. Ej: un editor de texto.</div>
+</div>
+<p>Conviene darle la CPU <b>rápido</b> a los limitados por E/S: la usan un instante y liberan, y así el disco nunca queda sin trabajo.</p>
+
+<h3>Cuándo decide el planificador</h3>
+<p>Cuando se crea un proceso, cuando termina uno, cuando uno se bloquea, cuando llega una interrupción de E/S y, si es <b>expropiativo</b>, en cada <b>tic del reloj</b>.</p>
+<div class="vs">
+<div><h4>No expropiativo</h4>El proceso usa la CPU hasta que <b>la suelta solo</b> (se bloquea o termina).</div>
+<div><h4>Expropiativo</h4>El sistema le puede <b>sacar</b> la CPU (con el reloj) aunque no haya terminado.</div>
+</div>
+
+<h3>Qué se busca según el sistema</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Sistema</th><th>Metas</th></tr></thead>
+<tbody>
+<tr><td>Todos</td><td><b>Equidad</b> (a cada uno su parte), cumplir las políticas, mantener ocupadas todas las partes</td></tr>
+<tr><td>Por lotes</td><td><b>Rendimiento</b> (trabajos por hora), <b>tiempo de retorno</b> bajo, CPU ocupada</td></tr>
+<tr><td>Interactivo</td><td><b>Tiempo de respuesta</b> bajo, que sea proporcional a lo que espera el usuario</td></tr>
+<tr><td>Tiempo real</td><td><b>Cumplir los plazos</b>, ser predecible</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Los algoritmos</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Algoritmo</th><th>Regla</th><th>¿Expropia?</th><th>Ojo</th></tr></thead>
+<tbody>
+<tr><td><b>FCFS</b> (primero en llegar)</td><td>Por orden de llegada, como la fila del banco</td><td>No</td><td>Simple. Uno largo hace esperar a todos</td></tr>
+<tr><td><b>SJF</b> (trabajo más corto)</td><td>Elige el que <b>dura menos</b></td><td>No</td><td>Da el mejor promedio, pero hay que conocer las duraciones</td></tr>
+<tr><td><b>SRT</b> (menor tiempo restante)</td><td>Como SJF, pero si llega uno con menos tiempo restante, <b>le saca</b> la CPU al actual</td><td>Sí</td><td>Los largos pueden esperar mucho</td></tr>
+<tr><td><b>Round Robin</b> (turno rotatorio)</td><td>Cada uno usa un <b>quantum</b> y vuelve al final de la fila</td><td>Sí</td><td>Justo; ideal para interactivos</td></tr>
+<tr><td><b>Prioridades</b></td><td>Corre el de mayor prioridad</td><td>Sí o No</td><td>Inanición: subir la prioridad del que espera mucho (envejecimiento)</td></tr>
+<tr><td><b>Colas múltiples</b></td><td>Una cola por prioridad, con quantums distintos</td><td>Sí</td><td>Combinan lo mejor de varios</td></tr>
+<tr><td>Garantizada, lotería, porción equitativa</td><td>Repartir según una promesa, con "boletos", o por usuario</td><td>Sí</td><td>Menos preguntados</td></tr>
+</tbody>
+</table>
+</div>
+<p><b>El quantum:</b> si es <b>muy chico</b>, se pierde mucho tiempo en cambios de contexto. Si es <b>muy grande</b>, Round Robin se convierte en FCFS y los interactivos responden lento. Lo típico es entre 20 y 50 ms.</p>
+
+<div class="sim" id="simPlan">
+<h4>Simulador: el ejemplo de clase</h4>
+<p style="margin:0 0 4px;font-size:14px">Procesos A(llega 0, dura 3), B(2, 6), C(4, 4), D(6, 5), E(8, 2). Tocá un algoritmo y mirá cómo cambia.</p>
+<div class="seg" role="group" aria-label="Algoritmo de planificación">
+<button type="button" id="pFCFS" data-a="FCFS" aria-pressed="true">FCFS</button>
+<button type="button" id="pSJF" data-a="SJF" aria-pressed="false">SJF</button>
+<button type="button" id="pSRT" data-a="SRT" aria-pressed="false">SRT</button>
+<button type="button" id="pRR1" data-a="RR1" aria-pressed="false">RR q=1</button>
+<button type="button" id="pRR4" data-a="RR4" aria-pressed="false">RR q=4</button>
+</div>
+<div class="gantt" id="gantt" aria-live="polite"></div>
+<div class="ticks" id="ticks"></div>
+<div class="scroll"><table id="tPlan"><thead><tr><th>Proceso</th><th>Llega</th><th>Dura</th><th>Termina</th><th>Retorno</th></tr></thead><tbody></tbody></table></div>
+<p class="res" id="rPlan"></p>
+</div>
+<p><b>Cómo se calcula:</b> <b>tiempo de retorno = cuando termina − cuando llegó</b>. Después se promedian los retornos de todos. <b>Tiempo de espera = retorno − lo que dura.</b> Con el ejemplo de clase: FCFS 8,6 · SJF 7,6 · SRT 7,2 · RR (q=1) 10,8.</p>
+<div class="trap"><b>Trampa</b>En SJF no expropiativo, el que ya está corriendo <b>termina</b> aunque llegue uno más corto. En SRT, en cambio, <b>se le saca</b> la CPU. Si te piden "SJF", fijate si dice expropiativo.</div>
+<div class="ans"><b>Si te lo preguntan</b>"La planificación decide qué proceso listo usa la CPU. En lotes se busca rendimiento y poco tiempo de retorno (FCFS, SJF, SRT); en interactivos, buen tiempo de respuesta (Round Robin, prioridades, colas múltiples). Puede ser expropiativa, cuando el sistema saca la CPU usando el reloj, o no expropiativa, cuando el proceso la suelta solo."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-procesos">Estados</a><a href="#t-es">Relojes</a><a href="#t-linux">nice</a></div>
+</section>
+
+<!-- ================= TEMA 6 ================= -->
+<section id="t-memoria">
+<span class="tnum">Tema 6 de 11</span>
+<h2>Administración de memoria</h2>
+<div class="one"><b>En una frase</b>La RAM es poca y todos la quieren. El sistema le da a cada proceso la <b>ilusión</b> de tener su propia memoria enorme, y por detrás la reparte en pedazos y guarda en el disco lo que no entra.</div>
+
+<h3>La jerarquía: rápido es caro y chico</h3>
+<div class="bars">
+<div class="bar"><span>Registros</span><i style="width:6%"></i><span>&lt;1 ns</span></div>
+<div class="bar"><span>Caché</span><i style="width:16%"></i><span>~2 ns</span></div>
+<div class="bar"><span>RAM</span><i style="width:38%"></i><span>~10 ns</span></div>
+<div class="bar"><span>Disco</span><i class="pk" style="width:100%"></i><span>~10 ms</span></div>
+</div>
+<p>De arriba hacia abajo: <b>más capacidad</b>, <b>más barato</b> y <b>mucho más lento</b>. El disco es como un millón de veces más lento que la RAM. Por eso cada viaje al disco duele.</p>
+
+<h3>Paso 1: sin abstracción, y por qué no alcanza</h3>
+<p>En los sistemas viejos, cada programa usaba <b>direcciones físicas</b> directamente. Con dos programas a la vez, uno podía pisar al otro, y si movías un programa de lugar sus direcciones quedaban mal (<b>problema de reubicación</b>).</p>
+<h4>Solución: registros base y límite</h4>
+<p>Cada proceso tiene su propio <b>espacio de direcciones</b>, que empieza en 0. El hardware hace <b>dirección física = base + dirección del programa</b>, y si la dirección supera el <b>límite</b>, da error. Así cada uno queda en su lugar.</p>
+
+<h3>Paso 2: intercambio (swapping)</h3>
+<p>Si no entran todos los procesos, se lleva un <b>proceso entero</b> al disco y se trae otro. Al entrar y salir procesos de distintos tamaños, quedan <b>huecos</b> sueltos.</p>
+<div class="vs">
+<div><h4>Fragmentación externa</h4>Hay lugar libre en total, pero está <b>en pedacitos</b> y ninguno alcanza. Se arregla con <b>compactación</b> (correr todo a un lado), que es muy lenta.</div>
+<div><h4>Fragmentación interna</h4>Te dan un bloque <b>más grande</b> de lo que pediste, y lo que sobra <b>adentro</b> se desperdicia. Pasa con las páginas.</div>
+</div>
+<h4>Cómo se lleva la cuenta de qué está libre</h4>
+<div class="vs">
+<div><h4>Mapa de bits</h4>Un bit por cada unidad: 0 libre, 1 ocupado. Ocupa poco, pero buscar varios ceros seguidos es lento.</div>
+<div><h4>Lista enlazada</h4>Una lista de tramos: "proceso desde 0, largo 5", "hueco desde 5, largo 3"… Juntar huecos vecinos es fácil.</div>
+</div>
+<h4>Qué hueco elegir</h4>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Algoritmo</th><th>Elige</th><th>Comentario</th></tr></thead>
+<tbody>
+<tr><td><b>Primer ajuste</b></td><td>El <b>primer</b> hueco que alcanza</td><td>Rápido y bastante bueno</td></tr>
+<tr><td><b>Siguiente ajuste</b></td><td>Igual, pero sigue buscando desde donde quedó la vez anterior</td><td>Un poco peor que el primero</td></tr>
+<tr><td><b>Mejor ajuste</b></td><td>El hueco <b>más chico</b> que alcanza</td><td>Deja migas inservibles</td></tr>
+<tr><td><b>Peor ajuste</b></td><td>El hueco <b>más grande</b></td><td>Para que lo que sobra sirva, pero no funciona bien</td></tr>
+<tr><td><b>Ajuste rápido</b></td><td>Listas separadas por tamaño</td><td>Encuentra rápido; juntar huecos es caro</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Paso 3: memoria virtual con paginación (lo central)</h3>
+<div class="ana"><b>El estacionamiento:</b> la RAM es un estacionamiento con <b>cocheras iguales</b> (los <b>marcos</b>). Tu programa está cortado en <b>pedazos del mismo tamaño</b> (las <b>páginas</b>). Cada página entra en <b>cualquier cochera libre</b>, sin que tengan que quedar juntas. Las que no entran esperan en el disco.</div>
+<p>Así un programa puede ser <b>más grande que la RAM</b>: solo hace falta tener en memoria las páginas que está usando ahora.</p>
+<ul>
+<li><b>Página</b>: pedazo del espacio <b>virtual</b> (el del programa).</li>
+<li><b>Marco</b>: pedazo de la memoria <b>física</b> (la RAM). Mide lo mismo que una página.</li>
+<li><b>Tabla de páginas</b>: dice en qué marco está cada página, o si no está.</li>
+<li><b>MMU</b>: el chip que traduce cada dirección virtual a física, en cada acceso.</li>
+</ul>
+<h4>Traducir una dirección, paso a paso</h4>
+<figure class="fig">
+<svg viewBox="0 0 340 200" role="img" aria-label="Traducción de la dirección virtual 8196: página 2, desplazamiento 4; la tabla dice marco 6; la dirección física es 6 por 4096 más 4, igual a 24580.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00a86b"/></marker></defs>
+<text x="10" y="16" font-size="11" class="t-mut" font-weight="700">Dirección virtual 8196</text>
+<rect x="10" y="24" width="88" height="30" rx="6" fill="#00a86b"/><text x="54" y="44" text-anchor="middle" font-size="12" font-weight="800" class="t-dk">página 2</text>
+<rect x="100" y="24" width="88" height="30" rx="6" fill="#ffd6e0"/><text x="144" y="44" text-anchor="middle" font-size="12" font-weight="800" class="t-dk">despl. 4</text>
+<text x="200" y="36" font-size="10.5" class="t-mut">8196 = 2 × 4096 + 4</text>
+<text x="200" y="50" font-size="10.5" class="t-mut">(páginas de 4 KB)</text>
+<!-- tabla -->
+<text x="10" y="80" font-size="11" class="t-mut" font-weight="700">Tabla de páginas</text>
+<g font-size="11">
+<rect x="10" y="86" width="120" height="20" class="f-card s-mut"/><text x="18" y="100">pág. 0 → marco 3</text>
+<rect x="10" y="106" width="120" height="20" class="f-card s-mut"/><text x="18" y="120">pág. 1 → marco 1</text>
+<rect x="10" y="126" width="120" height="20" fill="#00a86b"/><text x="18" y="140" font-weight="800" class="t-dk">pág. 2 → marco 6</text>
+<rect x="10" y="146" width="120" height="20" class="f-card s-mut"/><text x="18" y="160">pág. 3 → no está ✗</text>
+</g>
+<path d="M132 136 L178 136" stroke="#00a86b" stroke-width="2" fill="none" marker-end="url(#a3)"/>
+<path d="M144 56 L230 112" stroke="#e0607e" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#a3)"/>
+<text x="10" y="186" font-size="10.5" class="t-mut">La página 3 no está: si se usa, fallo de página.</text>
+<!-- fisica -->
+<text x="182" y="108" font-size="11" class="t-mut" font-weight="700">Dirección física</text>
+<rect x="182" y="120" width="72" height="30" rx="6" fill="#00a86b"/><text x="218" y="140" text-anchor="middle" font-size="12" font-weight="800" class="t-dk">marco 6</text>
+<rect x="256" y="120" width="76" height="30" rx="6" fill="#ffd6e0"/><text x="294" y="140" text-anchor="middle" font-size="12" font-weight="800" class="t-dk">despl. 4</text>
+<text x="182" y="168" font-size="12" font-weight="800">6 × 4096 + 4 = 24580</text>
+</svg>
+<figcaption>El desplazamiento <b>no cambia</b>: se copia igual. Lo único que se traduce es el número de página → número de marco.</figcaption>
+</figure>
+<ol class="steps">
+<li>Dividí la dirección por el tamaño de página: <b>cociente = página</b>, <b>resto = desplazamiento</b>. 8196 ÷ 4096 = 2, y sobran 4.</li>
+<li>Buscá la página en la tabla: la 2 está en el <b>marco 6</b>.</li>
+<li>Armá la física: <b>marco × tamaño + desplazamiento</b> = 6 × 4096 + 4 = <b>24580</b>.</li>
+</ol>
+
+<h4>Qué tiene cada entrada de la tabla</h4>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Campo</th><th>Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td>Número de marco</td><td>Dónde está la página en la RAM (lo más importante)</td></tr>
+<tr><td>Bit presente/ausente</td><td>1 = está en RAM. 0 = no está → <b>fallo de página</b></td></tr>
+<tr><td>Protección</td><td>Qué se permite: leer, escribir, ejecutar</td></tr>
+<tr><td>Bit modificado (M, "sucio")</td><td>Si se escribió. Si es 1, antes de echarla hay que <b>guardarla en el disco</b></td></tr>
+<tr><td>Bit referenciado (R)</td><td>Si se usó hace poco. Lo usan los algoritmos de reemplazo</td></tr>
+<tr><td>Caché deshabilitada</td><td>Para páginas que en realidad son registros de un dispositivo</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>Dos problemas y sus arreglos</h4>
+<div class="vs">
+<div><h4>Es lento → TLB</h4>Consultar la tabla en la RAM en cada acceso duplica el tiempo. La <b>TLB</b> es una memoria chiquita y rapidísima dentro de la MMU con las <b>últimas traducciones</b>. Si está ahí (acierto), no se toca la tabla.</div>
+<div><h4>La tabla es enorme → multinivel o invertida</h4><b>Multinivel</b>: una tabla de tablas, y solo se crean las partes que se usan. <b>Invertida</b>: una entrada por <b>marco físico</b> (no por página) y se busca con hash.</div>
+</div>
+
+<h3>Fallo de página: qué pasa exactamente</h3>
+<ol class="steps">
+<li>La MMU ve el bit presente en 0 y genera una <b>excepción</b> (trap al kernel).</li>
+<li>Se guardan los registros del proceso.</li>
+<li>El sistema averigua qué página virtual hace falta.</li>
+<li>Verifica que el acceso sea válido y busca un <b>marco libre</b>. Si no hay, usa un <a href="#t-reemplazo">algoritmo de reemplazo</a>. Si la víctima está <b>sucia</b> (M = 1), primero la escribe en el disco.</li>
+<li>Pide la página al disco. Mientras tanto, el proceso queda <b>bloqueado</b> y corre otro.</li>
+<li>Llega la <b>interrupción</b> del disco: se actualiza la tabla (marco y bit presente en 1).</li>
+<li>Se vuelve a ejecutar la <b>misma instrucción</b> que falló, y esta vez anda.</li>
+</ol>
+
+<h3>Hiperpaginación (thrashing)</h3>
+<p>El <b>conjunto de trabajo</b> son las páginas que un proceso está usando <b>ahora</b>. Si no entra en la RAM, el proceso tiene un fallo de página cada pocas instrucciones. Se pasa todo el tiempo esperando al disco y casi no avanza: eso es <b>hiperpaginación</b>. La solución es tener <b>menos procesos</b> en memoria, o más RAM.</p>
+
+<h3>Tamaño de página: un equilibrio</h3>
+<div class="vs">
+<div><h4>Páginas chicas</h4>Menos desperdicio en la última página (menos fragmentación interna), pero tablas <b>más grandes</b>.</div>
+<div><h4>Páginas grandes</h4>Tablas más chicas y transferencias más eficientes, pero <b>más desperdicio</b> adentro.</div>
+</div>
+
+<h3>Segmentación</h3>
+<p>En vez de pedazos iguales, el programa se divide en <b>partes con sentido</b> y de tamaño variable: código, datos, pila. El programador <b>las ve</b>. Ventaja: cada segmento crece por su lado y se puede proteger o compartir por separado. Desventaja: como son de tamaños distintos, vuelve la <b>fragmentación externa</b>. Intel combina las dos ideas: <b>segmentación con paginación</b>.</p>
+<div class="vs">
+<div><h4>Paginación</h4>Tamaño fijo · invisible al programador · fragmentación <b>interna</b>.</div>
+<div><h4>Segmentación</h4>Tamaño variable · visible al programador · fragmentación <b>externa</b>.</div>
+</div>
+<div class="ans"><b>Si te lo preguntan</b>"La memoria virtual da a cada proceso un espacio de direcciones propio, dividido en páginas de tamaño fijo que se cargan en marcos de la RAM. La MMU traduce cada dirección virtual usando la tabla de páginas, ayudada por la TLB. Si la página no está, ocurre un fallo de página: el sistema la trae del disco y, si no hay marco libre, elige una víctima con un algoritmo de reemplazo."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-reemplazo">Reemplazo</a><a href="#t-llamadas">Excepciones</a><a href="#t-procesos">1 − pⁿ</a></div>
+</section>
+
+<!-- ================= TEMA 7 ================= -->
+<section id="t-reemplazo">
+<span class="tnum">Tema 7 de 11</span>
+<h2>Algoritmos de reemplazo de páginas</h2>
+<div class="one"><b>En una frase</b>Hay un fallo de página y la RAM está llena: ¿a qué página echamos? Lo ideal es echar a la que <b>más tarde se vuelva a necesitar</b>.</div>
+<div class="ana"><b>La mesada llena:</b> estás cocinando y necesitás la licuadora, pero no hay lugar. ¿Qué guardás? Lo lógico es guardar lo que <b>no vas a usar por un buen rato</b>. Si guardás la sal y la necesitás en un minuto, la tenés que ir a buscar de nuevo: otro fallo.</div>
+
+<h3>Los algoritmos, uno por uno</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Algoritmo</th><th>Echa a…</th><th>¿Se usa en la realidad?</th></tr></thead>
+<tbody>
+<tr><td><b>Óptimo (OPT)</b></td><td>La que se va a usar <b>más lejos en el futuro</b> (o nunca más)</td><td>No: hay que adivinar el futuro. Sirve como vara para comparar</td></tr>
+<tr><td><b>FIFO</b></td><td>La que <b>entró primero</b> (la más vieja en memoria)</td><td>Casi no: puede echar una muy usada</td></tr>
+<tr><td><b>Segunda oportunidad</b></td><td>Como FIFO, pero si la más vieja tiene R = 1, le pone R = 0 y la manda al final</td><td>Sí</td></tr>
+<tr><td><b>Reloj</b></td><td>Lo mismo que la segunda oportunidad, pero con una lista circular y una aguja (sin mover páginas)</td><td>Sí, muy usado</td></tr>
+<tr><td><b>NRU</b> (no usada recientemente)</td><td>Una página al azar de la <b>clase más baja</b> según R y M</td><td>Sí, simple</td></tr>
+<tr><td><b>LRU</b> (menos usada recientemente)</td><td>La que hace <b>más tiempo que no se usa</b></td><td>Muy buena, pero cara de implementar exacta</td></tr>
+<tr><td><b>NFU / envejecimiento</b></td><td>La de contador más bajo (simulan LRU en software)</td><td>Sí</td></tr>
+<tr><td><b>Conjunto de trabajo / WSClock</b></td><td>Una que ya no está en el conjunto de trabajo</td><td>Sí</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>NRU: las 4 clases</h4>
+<p>Cada tic de reloj se pone R = 0, así R significa "se usó hace poco". Se echa a una de la clase <b>más baja</b>:</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Clase</th><th>R</th><th>M</th><th>Significa</th></tr></thead>
+<tbody>
+<tr><td><b>0</b></td><td>0</td><td>0</td><td>Ni usada ni modificada: <b>la mejor víctima</b></td></tr>
+<tr><td><b>1</b></td><td>0</td><td>1</td><td>No usada hace poco, pero sucia</td></tr>
+<tr><td><b>2</b></td><td>1</td><td>0</td><td>Usada hace poco, limpia</td></tr>
+<tr><td><b>3</b></td><td>1</td><td>1</td><td>Usada y sucia: la peor víctima</td></tr>
+</tbody>
+</table>
+</div>
+<p>¿Cómo puede existir la clase 1 (modificada pero no referenciada)? Porque el reloj puso R en 0, pero M <b>nunca</b> se borra solo.</p>
+
+<h4>Envejecimiento (aging)</h4>
+<p>Cada página tiene un contador de 8 bits. En cada tic, el contador se <b>corre a la derecha</b> y el bit R entra <b>por la izquierda</b>. Así, lo usado recientemente pesa mucho y lo viejo se va borrando. Se echa la de <b>contador más chico</b>.</p>
+<pre><code>tic 1: R=1 → 10000000
+tic 2: R=0 → 01000000
+tic 3: R=1 → 10100000   (la usaron de nuevo: sube)</code></pre>
+
+<h3>Cómo resolver el ejercicio (siempre sale)</h3>
+<ol class="steps">
+<li>Armá una <b>columna por cada página pedida</b>, y una fila por cada marco.</li>
+<li>Si la página <b>ya está</b> en algún marco: <b>acierto</b>. Copiás la columna igual.</li>
+<li>Si <b>no está</b>: <b>fallo</b>. Si hay un marco vacío, la ponés ahí.</li>
+<li>Si no hay marco vacío, elegís la víctima: <b>FIFO</b> mira quién entró primero, <b>LRU</b> mira <b>para atrás</b> quién se usó hace más tiempo, <b>OPT</b> mira <b>para adelante</b> quién se usa más lejos.</li>
+<li>Al final contá: <b>fallos</b> = todas las veces que no estaba (incluye las primeras cargas). <b>Reemplazos</b> = solo las veces que echaste a alguien.</li>
+</ol>
+
+<div class="sim" id="simRep">
+<h4>Simulador de reemplazo</h4>
+<div class="row">
+<label for="rSeq">Secuencia de páginas<input id="rSeq" value="7 0 1 2 0 3 0 4 2 3 0 3 2" inputmode="numeric" autocomplete="off"></label>
+<label for="rMarcos" style="flex:0 1 110px">Marcos<select id="rMarcos"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+</div>
+<div class="seg" role="group" aria-label="Algoritmo de reemplazo">
+<button type="button" id="rFIFO" data-a="FIFO" aria-pressed="true">FIFO</button>
+<button type="button" id="rLRU" data-a="LRU" aria-pressed="false">LRU</button>
+<button type="button" id="rOPT" data-a="OPT" aria-pressed="false">Óptimo</button>
+</div>
+<div class="scroll"><table class="pg" id="tRep"></table></div>
+<p class="res" id="rRes" aria-live="polite"></p>
+<p style="font-size:13px;color:var(--mut);margin:4px 0 0">Verde: la página que acaba de entrar. F en rosa: fallo. ✓: acierto. Probá cambiar la secuencia o los marcos.</p>
+</div>
+
+<h3>La anomalía de Belady</h3>
+<p>Uno pensaría que <b>más marcos = menos fallos</b>, siempre. Con <b>FIFO</b> no es así: con la secuencia <code>0 1 2 3 0 1 4 0 1 2 3 4</code>, 3 marcos dan <b>9 fallos</b> y 4 marcos dan <b>10</b>. Probalo en el simulador. LRU y Óptimo <b>no</b> tienen esta anomalía.</p>
+<div class="bars">
+<div class="bar"><span>3 marcos</span><i style="width:90%"></i><span>9</span></div>
+<div class="bar"><span>4 marcos</span><i class="pk" style="width:100%"></i><span>10</span></div>
+</div>
+<div class="trap"><b>Trampa</b>En LRU, cuando hay un <b>acierto</b>, esa página pasa a ser la "más recién usada". En FIFO, un acierto <b>no cambia nada</b>: sigue siendo igual de vieja. Esta es la diferencia que más se confunde.</div>
+<div class="ans"><b>Si te lo preguntan</b>"Cuando ocurre un fallo de página y no hay marcos libres, el algoritmo de reemplazo elige la página víctima. El óptimo reemplaza la que se usará más lejos en el futuro y no es implementable; LRU reemplaza la usada hace más tiempo; FIFO, la que lleva más tiempo en memoria, y puede sufrir la anomalía de Belady. En la práctica se usan aproximaciones como reloj, NRU y envejecimiento."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-memoria">Fallo de página</a><a href="#t-memoria">Bits R y M</a></div>
+</section>
+
+<!-- ================= TEMA 8 ================= -->
+<section id="t-archivos">
+<span class="tnum">Tema 8 de 11</span>
+<h2>Sistemas de archivos</h2>
+<div class="one"><b>En una frase</b>El disco es una fila gigante de bloques numerados. El sistema de archivos los convierte en algo humano: <b>archivos con nombre</b> ordenados en <b>carpetas</b>.</div>
+
+<h3>Lo que ve el usuario</h3>
+<ul>
+<li><b>Nombre y extensión</b>: en UNIX la extensión es solo una costumbre. Linux distingue mayúsculas y minúsculas.</li>
+<li><b>Estructura</b>: hoy casi siempre es una <b>secuencia de bytes</b>, y el programa le da sentido.</li>
+<li><b>Tipos</b>: archivos <b>regulares</b>, <b>directorios</b>, y archivos especiales de <b>caracteres</b> (teclado, terminal) o de <b>bloques</b> (discos), que en Linux están en <code>/dev</code>.</li>
+<li><b>Acceso</b>: <b>secuencial</b> (en orden, como un casete) o <b>aleatorio</b> (saltar a cualquier lado con <code>lseek</code>).</li>
+<li><b>Atributos (metadatos)</b>: dueño, permisos, tamaño, fechas de creación, acceso y modificación.</li>
+<li><b>Operaciones</b>: create, delete, open, close, read, write, append, seek, get/set attributes, rename.</li>
+</ul>
+<h4>Directorios y rutas</h4>
+<div class="vs">
+<div><h4>Ruta absoluta</h4>Empieza en la raíz <code>/</code>. Siempre funciona igual. Ej: <code>/home/ana/tp.txt</code></div>
+<div><h4>Ruta relativa</h4>Empieza en el <b>directorio actual</b>. Ej: <code>tp.txt</code> o <code>../fotos</code></div>
+</div>
+<p><code>.</code> = el directorio actual. <code>..</code> = el directorio padre.</p>
+
+<h3>Lo que hay adentro del disco</h3>
+<figure class="fig">
+<svg viewBox="0 0 340 92" role="img" aria-label="Disco: MBR y tabla de particiones, luego particiones. Dentro de una partición: bloque de arranque, superbloque, espacio libre, i-nodos, directorio raíz y archivos.">
+<g font-size="10" font-weight="700">
+<rect x="4" y="8" width="54" height="26" rx="4" fill="#ffd6e0"/><text x="31" y="25" text-anchor="middle" class="t-dk">MBR</text>
+<rect x="60" y="8" width="90" height="26" rx="4" fill="#00a86b"/><text x="105" y="25" text-anchor="middle" class="t-dk">partición 1</text>
+<rect x="152" y="8" width="90" height="26" rx="4" class="f-c2 s-ink"/><text x="197" y="25" text-anchor="middle">partición 2</text>
+<rect x="244" y="8" width="92" height="26" rx="4" class="f-c2 s-ink"/><text x="290" y="25" text-anchor="middle">partición 3</text>
+</g>
+<path d="M60 34 L4 52 M150 34 L336 52" class="s-mut" fill="none"/>
+<g font-size="9.5">
+<rect x="4" y="54" width="48" height="30" rx="4" fill="#00a86b" opacity=".55"/><text x="28" y="66" text-anchor="middle" class="t-dk">bloque</text><text x="28" y="78" text-anchor="middle" class="t-dk">arranque</text>
+<rect x="54" y="54" width="52" height="30" rx="4" fill="#00a86b" opacity=".7"/><text x="80" y="73" text-anchor="middle" class="t-dk">superbloque</text>
+<rect x="108" y="54" width="50" height="30" rx="4" fill="#00a86b" opacity=".85"/><text x="133" y="66" text-anchor="middle" class="t-dk">espacio</text><text x="133" y="78" text-anchor="middle" class="t-dk">libre</text>
+<rect x="160" y="54" width="44" height="30" rx="4" fill="#00a86b"/><text x="182" y="73" text-anchor="middle" class="t-dk">i-nodos</text>
+<rect x="206" y="54" width="40" height="30" rx="4" fill="#ffd6e0"/><text x="226" y="73" text-anchor="middle" class="t-dk">raíz</text>
+<rect x="248" y="54" width="88" height="30" rx="4" class="f-c2 s-ink"/><text x="292" y="73" text-anchor="middle">archivos y dirs</text>
+</g>
+</svg>
+<figcaption>El superbloque guarda los datos del sistema de archivos: tipo, cantidad de bloques, etc.</figcaption>
+</figure>
+
+<h3>Cómo se guarda un archivo en bloques (asignación)</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Método</th><th>Cómo funciona</th><th>Bueno</th><th>Malo</th></tr></thead>
+<tbody>
+<tr><td><b>Contigua</b></td><td>Todos los bloques juntos, uno detrás del otro</td><td>Simple; lectura rapidísima</td><td>Fragmentación externa; hay que saber el tamaño final. Se usa en CD/DVD</td></tr>
+<tr><td><b>Lista enlazada</b></td><td>Cada bloque tiene un puntero al siguiente</td><td>Sin fragmentación externa</td><td>Para llegar al bloque 50 hay que pasar por los 49 anteriores; el puntero ocupa lugar en cada bloque</td></tr>
+<tr><td><b>FAT</b></td><td>Los punteros de la lista se ponen todos en una <b>tabla en la RAM</b></td><td>Acceso aleatorio rápido; los bloques quedan enteros para datos</td><td>La tabla es enorme en discos grandes y tiene que estar siempre en la RAM</td></tr>
+<tr><td><b>i-nodos</b></td><td>Cada archivo tiene su <b>ficha</b> con las direcciones de sus bloques</td><td>En la RAM solo hacen falta los i-nodos de archivos abiertos</td><td>Archivos gigantes necesitan bloques indirectos</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>El i-nodo por dentro</h4>
+<figure class="fig">
+<svg viewBox="0 0 340 170" role="img" aria-label="Un i-nodo con atributos, direcciones directas a bloques de datos, e indirecta simple, doble y triple que apuntan a bloques de punteros.">
+<rect x="10" y="10" width="120" height="152" rx="8" class="f-card s-ink" stroke-width="1.5"/>
+<text x="70" y="27" text-anchor="middle" font-size="11.5" font-weight="800">i-nodo</text>
+<g font-size="10">
+<rect x="18" y="34" width="104" height="30" rx="4" class="f-c2"/><text x="24" y="47">dueño, permisos,</text><text x="24" y="59">tamaño, fechas</text>
+<rect x="18" y="68" width="104" height="38" rx="4" fill="#00a86b"/><text x="24" y="83" class="t-dk" font-weight="700">directas (10–12)</text><text x="24" y="97" class="t-dk">→ bloques de datos</text>
+<rect x="18" y="110" width="104" height="14" rx="3" fill="#ffd6e0"/><text x="24" y="121" class="t-dk">indirecta simple</text>
+<rect x="18" y="126" width="104" height="14" rx="3" fill="#ffd6e0"/><text x="24" y="137" class="t-dk">indirecta doble</text>
+<rect x="18" y="142" width="104" height="14" rx="3" fill="#ffd6e0"/><text x="24" y="153" class="t-dk">indirecta triple</text>
+</g>
+<g class="s-mut" fill="none" stroke-width="1.3"><path d="M122 80 L170 30"/><path d="M122 88 L170 60"/><path d="M122 117 L170 102"/><path d="M122 133 L170 138"/></g>
+<g><rect x="170" y="20" width="44" height="20" rx="3" fill="#00a86b"/><rect x="170" y="50" width="44" height="20" rx="3" fill="#00a86b"/></g>
+<text x="222" y="40" font-size="10">bloques de datos</text>
+<rect x="170" y="92" width="44" height="20" rx="3" fill="#ffd6e0"/><text x="222" y="106" font-size="10">punteros → datos</text>
+<rect x="170" y="128" width="44" height="20" rx="3" fill="#ffd6e0"/><text x="222" y="137" font-size="10">punteros → punteros</text><text x="222" y="150" font-size="10">→ datos</text>
+</svg>
+<figcaption>Archivos chicos usan solo las directas, que es lo más rápido. Los grandes usan los indirectos.</figcaption>
+</figure>
+<p>En UNIX, una entrada de directorio es solo <b>nombre + número de i-nodo</b>. <b>El nombre no está en el i-nodo.</b> Eso es lo que permite los enlaces duros.</p>
+
+<h3>Enlaces: duro vs simbólico</h3>
+<div class="vs">
+<div><h4>Duro (<code>ln a b</code>)</h4><b>Otro nombre</b> que apunta al <b>mismo i-nodo</b>. El i-nodo cuenta cuántos nombres tiene. Si borrás el original, el archivo <b>sigue vivo</b> mientras quede algún nombre. No sirve para directorios ni entre particiones distintas.</div>
+<div><h4>Simbólico (<code>ln -s a b</code>)</h4>Un archivo chiquito que <b>guarda la ruta</b> del otro, como un acceso directo. Si borrás el original, queda <b>roto</b>. Sirve para directorios y entre particiones.</div>
+</div>
+
+<h3>Espacio libre, consistencia y journaling</h3>
+<ul>
+<li><b>Bloques libres</b>: se llevan con un <b>mapa de bits</b> (un bit por bloque) o con una <b>lista enlazada</b> de bloques libres.</li>
+<li><b>Caché de bloques</b>: se guardan en la RAM los bloques usados hace poco, para no ir siempre al disco.</li>
+<li><b>Consistencia</b>: si se corta la luz, el sistema puede quedar a medias. <code>fsck</code> (UNIX) o <code>chkdsk</code> (Windows) lo revisan y lo arreglan.</li>
+</ul>
+<div class="ana"><b>Journaling = el cuaderno del contador.</b> Borrar un archivo son 3 pasos: sacarlo del directorio, liberar el i-nodo y liberar los bloques. Si se corta la luz en el paso 2, queda todo inconsistente. Con journaling, <b>primero se anota en un diario</b> lo que se va a hacer, después se hace y al final se borra la anotación. Si se corta, al reiniciar se lee el diario y se termina lo pendiente. Lo usan <b>NTFS</b> y <b>ext3/ext4</b>.</div>
+<p>Ejemplos: <b>FAT32</b> (simple, pendrives, archivos de hasta 4 GB), <b>NTFS</b> (Windows, con journaling y permisos), <b>ext4</b> (Linux, i-nodos y journaling).</p>
+<div class="ans"><b>Si te lo preguntan</b>"Un i-nodo es una estructura que guarda los atributos de un archivo y las direcciones de sus bloques en el disco: directas, y punteros indirectos simple, doble y triple para archivos grandes. El nombre no está en el i-nodo sino en la entrada del directorio, que asocia un nombre con un número de i-nodo. Por eso un archivo puede tener varios enlaces duros."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-discos">Discos</a><a href="#t-linux">ls -l y permisos</a></div>
+</section>
+
+<!-- ================= TEMA 9 ================= -->
+<section id="t-discos">
+<span class="tnum">Tema 9 de 11</span>
+<h2>Discos</h2>
+<div class="one"><b>En una frase</b>Un disco duro es un tocadiscos con varios platos y un brazo que se mueve. Lo más lento es <b>mover el brazo</b>, así que el sistema ordena los pedidos para moverlo lo menos posible.</div>
+
+<h3>Las partes</h3>
+<figure class="fig">
+<svg viewBox="0 0 340 150" role="img" aria-label="Disco visto de arriba con pistas concéntricas, un sector marcado y el brazo con la cabeza. Al costado, platos apilados que forman un cilindro.">
+<g transform="translate(78 76)">
+<circle r="66" class="f-c2 s-ink" stroke-width="1.5"/>
+<circle r="52" fill="none" class="s-mut"/><circle r="38" fill="none" class="s-mut"/><circle r="24" fill="none" class="s-mut"/>
+<path d="M0 -52 A52 52 0 0 1 36.8 -36.8 L26.9 -26.9 A38 38 0 0 0 0 -38 Z" fill="#00a86b"/>
+<circle r="9" class="f-ink"/>
+<path d="M84 50 L18 -40" stroke="#e0607e" stroke-width="4" stroke-linecap="round"/>
+<circle cx="84" cy="50" r="6" fill="#e0607e"/>
+</g>
+<g font-size="10.5">
+<text x="118" y="22" class="t-em" font-weight="700">sector</text>
+<text x="2" y="148">pistas (anillos)</text>
+<text x="146" y="104" class="t-pk" font-weight="700">brazo</text>
+</g>
+<!-- platos -->
+<g transform="translate(250 0)">
+<ellipse cx="40" cy="30" rx="40" ry="10" class="f-c2 s-ink"/>
+<ellipse cx="40" cy="62" rx="40" ry="10" class="f-c2 s-ink"/>
+<ellipse cx="40" cy="94" rx="40" ry="10" class="f-c2 s-ink"/>
+<ellipse cx="40" cy="30" rx="26" ry="6.5" fill="none" stroke="#00a86b" stroke-width="2.5"/>
+<ellipse cx="40" cy="62" rx="26" ry="6.5" fill="none" stroke="#00a86b" stroke-width="2.5"/>
+<ellipse cx="40" cy="94" rx="26" ry="6.5" fill="none" stroke="#00a86b" stroke-width="2.5"/>
+<line x1="40" y1="20" x2="40" y2="112" class="s-ink" stroke-width="3"/>
+<text x="40" y="126" font-size="10.5" text-anchor="middle" class="t-em" font-weight="700">cilindro =</text>
+<text x="40" y="139" font-size="10" text-anchor="middle">misma pista en</text>
+<text x="40" y="150" font-size="10" text-anchor="middle">todos los platos</text>
+</g>
+</svg>
+</figure>
+<ul>
+<li><b>Plato</b>: cada disco. Tiene dos <b>caras</b>, y cada cara tiene su <b>cabeza</b> de lectura.</li>
+<li><b>Pista</b>: cada anillo de una cara.</li>
+<li><b>Sector</b>: un pedazo de pista. Es la unidad mínima que se lee o escribe, típicamente <b>512 bytes</b>.</li>
+<li><b>Cilindro</b>: la misma pista en todas las caras. Todas las cabezas se mueven juntas, así que leer un cilindro entero no necesita mover el brazo.</li>
+</ul>
+<h4>Capacidad (CHS: cilindros, cabezas, sectores)</h4>
+<p><b>Capacidad = cilindros × cabezas × sectores por pista × bytes por sector</b></p>
+<pre><code>1024 × 16 × 63 × 512 = 528.482.304 bytes ≈ 504 MiB</code></pre>
+<p>Ese era el famoso límite de las BIOS viejas. Hoy se usa <b>LBA</b>: los sectores se numeran 0, 1, 2… sin geometría.</p>
+
+<h3>Cuánto tarda leer un sector</h3>
+<div class="bars">
+<div class="bar"><span>Búsqueda</span><i class="pk" style="width:100%"></i><span>~9 ms</span></div>
+<div class="bar"><span>Rotación</span><i style="width:46%"></i><span>~4 ms</span></div>
+<div class="bar"><span>Transfer.</span><i style="width:4%"></i><span>&lt;0,1</span></div>
+</div>
+<p><b>Búsqueda</b> (seek) = mover el brazo al cilindro. <b>Latencia rotacional</b> = esperar que el sector pase por debajo de la cabeza. <b>Transferencia</b> = leerlo. La búsqueda es la que domina: por eso existen los algoritmos del brazo.</p>
+
+<h3>Algoritmos del brazo (ejercicio típico)</h3>
+<p>El brazo está en el <b>cilindro 11</b>. Llegan pedidos, en este orden, para los cilindros <b>1, 36, 16, 34, 9, 12</b>.</p>
+<div id="arm"></div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Algoritmo</th><th>Regla</th><th>Total</th><th>Problema</th></tr></thead>
+<tbody>
+<tr><td><b>FCFS</b></td><td>En el orden en que llegaron</td><td><b>111</b> cilindros</td><td>Va y viene sin sentido</td></tr>
+<tr><td><b>SSF</b> (búsqueda más corta primero)</td><td>Siempre al pedido <b>más cercano</b></td><td><b>61</b></td><td><b>Inanición</b>: los pedidos de los bordes pueden esperar para siempre</td></tr>
+<tr><td><b>Ascensor</b> (SCAN)</td><td>Sigue en una dirección hasta que no quedan pedidos, y después da la vuelta</td><td><b>60</b></td><td>Justo: nadie espera para siempre</td></tr>
+</tbody>
+</table>
+</div>
+<p><b>Cómo se cuenta:</b> sumás las distancias de cada salto. FCFS: |11−1| + |1−36| + |36−16| + |16−34| + |34−9| + |9−12| = 10 + 35 + 20 + 18 + 25 + 3 = <b>111</b>.</p>
+<div class="trap"><b>Trampa</b>En el ascensor, fijate <b>para qué lado arranca</b>. Si arranca subiendo: 11 → 12 → 16 → 34 → 36, y recién ahí baja: 9 → 1. Si arrancara bajando, el total sería otro.</div>
+
+<h3>Particiones: MBR y GPT</h3>
+<div class="vs">
+<div><h4>MBR (viejo, BIOS)</h4>Está en el <b>sector 0</b>: tiene el código de arranque y una tabla de <b>4 particiones</b>. Para tener más, una de las 4 es <b>extendida</b> y adentro lleva <b>lógicas</b>. Máximo cerca de <b>2 TB</b>.</div>
+<div><h4>GPT (nuevo, UEFI)</h4>Hasta <b>128 particiones</b>, discos enormes, y una <b>copia de respaldo</b> de la tabla al final del disco.</div>
+</div>
+<p>Máximo con MBR: <b>4 primarias</b>, o <b>3 primarias + 1 extendida</b> (con todas las lógicas que quieras adentro).</p>
+<h4>Cómo arranca la máquina</h4>
+<ol class="steps">
+<li><b>BIOS/UEFI</b> hace el chequeo del hardware (POST).</li>
+<li>Lee el <b>MBR</b> (o la partición EFI en GPT).</li>
+<li>Arranca el <b>cargador</b> (GRUB, en Linux), que te deja elegir el sistema.</li>
+<li>Se carga el <b>kernel</b> en memoria.</li>
+<li>El kernel lanza <b>init/systemd</b> (PID 1), que arranca todo lo demás.</li>
+</ol>
+<h4>Tres formateos distintos</h4>
+<p><b>Bajo nivel</b> (de fábrica: pistas y sectores) → <b>particionado</b> (dividir el disco) → <b>alto nivel</b> (crear el sistema de archivos en cada partición: NTFS, ext4…).</p>
+<p><b>Cluster</b> (unidad de asignación): un grupo de sectores, que es lo mínimo que ocupa un archivo. Un cluster grande desperdicia mucho espacio con archivos chicos (fragmentación interna).</p>
+
+<h3>SSD y RAID</h3>
+<div class="vs">
+<div><h4>SSD</h4>Memoria flash, <b>sin partes móviles</b>. No hay brazo, así que los algoritmos del brazo no importan. Las celdas se gastan, y TRIM avisa qué bloques están libres.</div>
+<div><h4>RAID</h4>Varios discos como si fueran uno. <b>RAID 0</b>: reparte los datos (más rápido, sin respaldo). <b>RAID 1</b>: espejo (copia exacta). <b>RAID 5</b>: datos + paridad repartida (aguanta que falle un disco).</div>
+</div>
+<div class="ans"><b>Si te lo preguntan</b>"El tiempo de acceso a un disco se compone de la búsqueda, la latencia rotacional y la transferencia, y la búsqueda es la que domina. Por eso el sistema ordena los pedidos: FCFS los atiende por orden de llegada; SSF va al más cercano, pero puede causar inanición; el ascensor recorre en una dirección y después vuelve, y es más justo."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-archivos">Archivos</a><a href="#t-es">DMA</a></div>
+</section>
+
+<!-- ================= TEMA 10 ================= -->
+<section id="t-es">
+<span class="tnum">Tema 10 de 11</span>
+<h2>Entrada/Salida (E/S)</h2>
+<div class="one"><b>En una frase</b>Hay cientos de aparatos distintos. El sistema los esconde detrás de <b>capas</b>, para que tu programa use todos de la misma forma: "abrir, leer, escribir, cerrar".</div>
+
+<h3>Los dispositivos</h3>
+<div class="vs">
+<div><h4>De bloque</h4>Guardan datos en bloques de tamaño fijo, y podés ir a <b>cualquier bloque</b>. Ej: discos, pendrives.</div>
+<div><h4>De carácter</h4>Mandan o reciben un <b>flujo de caracteres</b>, sin direcciones. Ej: teclado, mouse, impresora, placa de red.</div>
+</div>
+<p>El reloj no encaja en ninguno de los dos: solo genera interrupciones cada cierto tiempo.</p>
+<p>Cada aparato tiene una parte mecánica y una electrónica, el <b>controlador</b>. El sistema habla con el controlador escribiendo en sus <b>registros</b>, ya sea por <b>puertos de E/S</b> (instrucciones especiales) o con <b>E/S mapeada en memoria</b> (los registros aparecen como direcciones de memoria).</p>
+
+<h3>Tres maneras de hacer E/S</h3>
+<div class="ana"><b>Esperando una pizza:</b> la <b>programada</b> es mirar por la ventana cada 10 segundos a ver si llegó. Por <b>interrupciones</b> es seguir haciendo lo tuyo hasta que toque el timbre. Con <b>DMA</b> le das la llave al portero: recibe la pizza, la pone en la mesa y te avisa una sola vez.</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Forma</th><th>Cómo es</th><th>CPU</th></tr></thead>
+<tbody>
+<tr><td><b>Programada</b> (sondeo)</td><td>La CPU pregunta una y otra vez "¿terminaste?" (espera ocupada)</td><td>Ocupada todo el tiempo</td></tr>
+<tr><td><b>Por interrupciones</b></td><td>La CPU hace otra cosa, y el dispositivo interrumpe <b>por cada carácter</b></td><td>Libre, pero con muchas interrupciones</td></tr>
+<tr><td><b>Con DMA</b></td><td>El chip DMA copia <b>todo el bloque</b> entre el dispositivo y la RAM, y avisa con <b>una sola</b> interrupción al final</td><td>Libre casi todo el tiempo</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="fig">
+<svg viewBox="0 0 340 130" role="img" aria-label="DMA: la CPU le da la orden al controlador DMA, que copia los datos del disco a la RAM por el bus y al final interrumpe a la CPU.">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="f-ink"/></marker><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0607e"/></marker></defs>
+<line x1="6" y1="70" x2="334" y2="70" class="s-mut" stroke-width="5"/><text x="334" y="86" font-size="10" text-anchor="end" class="t-mut">bus</text>
+<rect x="10" y="14" width="64" height="36" rx="6" fill="#111412"/><text x="42" y="37" text-anchor="middle" font-size="12" font-weight="800" style="fill:#47d9a0">CPU</text>
+<rect x="100" y="14" width="74" height="36" rx="6" fill="#00a86b"/><text x="137" y="37" text-anchor="middle" font-size="12" font-weight="800" class="t-dk">DMA</text>
+<rect x="196" y="92" width="64" height="32" rx="6" class="f-c2 s-ink"/><text x="228" y="112" text-anchor="middle" font-size="11.5" font-weight="700">Disco</text>
+<rect x="270" y="14" width="64" height="36" rx="6" class="f-c2 s-ink"/><text x="302" y="37" text-anchor="middle" font-size="11.5" font-weight="700">RAM</text>
+<path d="M74 24 L98 24" class="s-ink" stroke-width="1.5" marker-end="url(#a4)"/><text x="86" y="10" font-size="9.5" text-anchor="middle">① orden</text>
+<path d="M228 90 C228 70 290 80 300 52" stroke="#00a86b" stroke-width="2.5" fill="none" marker-end="url(#a4)"/><text x="232" y="62" font-size="9.5" class="t-em" font-weight="700">② copia el bloque</text>
+<path d="M110 52 C100 70 70 70 50 52" stroke="#e0607e" stroke-width="2" fill="none" marker-end="url(#a5)"/><text x="40" y="100" font-size="9.5" class="t-pk" font-weight="700">③ una interrupción</text><text x="40" y="112" font-size="9.5" class="t-pk" font-weight="700">al final</text>
+</svg>
+</figure>
+
+<h3>Qué tiene que lograr el software de E/S</h3>
+<ul>
+<li><b>Independencia del dispositivo</b>: el mismo programa lee de un disco, un pendrive o un DVD.</li>
+<li><b>Nombres uniformes</b>: todo es una ruta (en Linux, <code>/dev/sda</code>).</li>
+<li><b>Manejo de errores</b> lo más cerca posible del hardware (el controlador reintenta antes de molestar a nadie).</li>
+<li>Que parezca <b>bloqueante</b> (síncrono) para el programa, aunque por debajo sea asíncrono con interrupciones.</li>
+<li><b>Uso de búfer</b>, y distinguir dispositivos <b>compartidos</b> (el disco) de <b>dedicados</b> (la impresora).</li>
+</ul>
+
+<h3>Las 4 capas (pregunta fija)</h3>
+<figure class="fig">
+<svg viewBox="0 0 340 214" role="img" aria-label="Cuatro capas de software de E/S, de arriba hacia abajo: software de usuario, software independiente del dispositivo, drivers y manejadores de interrupciones, y abajo el hardware.">
+<defs><marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00a86b"/></marker><marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0607e"/></marker></defs>
+<g font-size="11">
+<rect x="34" y="6" width="272" height="36" rx="8" fill="#00a86b" opacity=".45"/><text x="44" y="21" font-weight="800" class="t-dk">4 · Software de usuario</text><text x="44" y="35" class="t-dk">printf, scanf, spooling</text>
+<rect x="34" y="46" width="272" height="36" rx="8" fill="#00a86b" opacity=".65"/><text x="44" y="61" font-weight="800" class="t-dk">3 · Independiente del dispositivo</text><text x="44" y="75" class="t-dk">nombres, permisos, búfer, errores</text>
+<rect x="34" y="86" width="272" height="36" rx="8" fill="#00a86b" opacity=".85"/><text x="44" y="101" font-weight="800" class="t-dk">2 · Drivers</text><text x="44" y="115" class="t-dk">escriben comandos en los registros</text>
+<rect x="34" y="126" width="272" height="36" rx="8" fill="#00a86b"/><text x="44" y="141" font-weight="800" class="t-dk">1 · Manejadores de interrupciones</text><text x="44" y="155" class="t-dk">despiertan al driver cuando termina</text>
+<rect x="34" y="172" width="272" height="34" rx="8" fill="#111412"/><text x="170" y="193" text-anchor="middle" font-weight="800" style="fill:#47d9a0">Hardware</text>
+</g>
+<line x1="18" y1="10" x2="18" y2="200" stroke="#00a86b" stroke-width="3" marker-end="url(#a6)"/>
+<line x1="322" y1="200" x2="322" y2="10" stroke="#e0607e" stroke-width="3" marker-end="url(#a7)"/>
+</svg>
+<figcaption>El pedido <b>baja</b> por la izquierda (verde). La respuesta <b>sube</b> por la derecha (rosa).</figcaption>
+</figure>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Capa</th><th>Qué hace</th><th>Pista para reconocerla</th></tr></thead>
+<tbody>
+<tr><td><b>Manejadores de interrupciones</b></td><td>Cuando el dispositivo termina, atienden la interrupción y <b>desbloquean al driver</b></td><td>"Avisa que terminó"</td></tr>
+<tr><td><b>Drivers</b></td><td>Código <b>específico</b> de cada tipo de aparato. Traducen "leé el bloque 5" a comandos en los registros del controlador. Corren en modo kernel</td><td>"Sabe hablar con ESE aparato"</td></tr>
+<tr><td><b>Independiente del dispositivo</b></td><td>Interfaz uniforme para todos los drivers, <b>búfer</b>, reporte de errores, asignar y liberar dispositivos dedicados, tamaño de bloque uniforme</td><td>"Lo mismo para todos"</td></tr>
+<tr><td><b>Software de usuario</b></td><td><b>Bibliotecas</b> (<code>printf</code> arma el texto y llama a <code>write</code>) y <b>spooling</b></td><td>"Corre en modo usuario"</td></tr>
+</tbody>
+</table>
+</div>
+<div class="trap"><b>Trampa</b>¿Quién verifica los permisos y traduce el nombre del archivo? La capa <b>independiente del dispositivo</b>, no el driver. ¿Quién conoce los registros del controlador? Solo el <b>driver</b>.</div>
+
+<h3>Búfer y spooling</h3>
+<div class="vs">
+<div><h4>Búfer</h4>Una zona de memoria intermedia para que el que produce y el que consume no tengan que ir a la misma velocidad. Puede ser en usuario, en kernel, <b>doble búfer</b> (mientras se llena uno se vacía el otro) o circular.</div>
+<div><h4>Spooling</h4>Para dispositivos <b>dedicados</b> como la impresora. Los trabajos se dejan en un <b>directorio de spooling</b>, y un proceso especial (<b>demonio</b>) los manda de a uno. Así nadie "toma" la impresora y la deja trabada.</div>
+</div>
+
+<h3>Relojes</h3>
+<p>El <b>reloj de hardware</b> es un cristal que oscila y decrementa un contador; cuando llega a 0, genera una <b>interrupción</b> (un tic). El <b>software de reloj</b> usa esos tics para:</p>
+<ul>
+<li>mantener la <b>hora del día</b>;</li>
+<li>que nadie use la CPU <b>más de su quantum</b> (esto conecta con la planificación);</li>
+<li>contar el <b>tiempo de CPU</b> que usó cada proceso;</li>
+<li>la llamada <code>alarm</code> y los temporizadores de guardia (watchdog);</li>
+<li>hacer estadísticas (perfilado).</li>
+</ul>
+<div class="ans"><b>Si te lo preguntan</b>"El software de E/S se organiza en cuatro capas: manejadores de interrupciones, drivers, software independiente del dispositivo y software de E/S en espacio de usuario. Los drivers contienen el código específico de cada dispositivo; la capa independiente ofrece una interfaz uniforme, búfer, manejo de errores y asignación de dispositivos; y en el espacio de usuario están las bibliotecas y el spooling."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-llamadas">Interrupciones</a><a href="#t-discos">Discos</a><a href="#t-plan">Quantum</a></div>
+</section>
+
+<!-- ================= TEMA 11 ================= -->
+<section id="t-linux">
+<span class="tnum">Tema 11 de 11</span>
+<h2>Linux en la práctica</h2>
+<div class="one"><b>En una frase</b>Todo lo anterior, pero tocándolo con comandos: en Linux <b>todo es un archivo</b>, cada archivo tiene dueño y permisos, y cada proceso se puede ver y controlar.</div>
+
+<h3>El árbol de directorios</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Directorio</th><th>Qué hay</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>La raíz. Todo cuelga de acá (no hay C: ni D:)</td></tr>
+<tr><td><code>/bin</code>, <code>/sbin</code></td><td>Comandos básicos; los de <code>sbin</code> son de administración</td></tr>
+<tr><td><code>/etc</code></td><td><b>Configuración</b>: <code>passwd</code>, <code>shadow</code>, <code>group</code>, <code>fstab</code></td></tr>
+<tr><td><code>/home</code></td><td>Las carpetas de cada usuario. La de root es <code>/root</code></td></tr>
+<tr><td><code>/dev</code></td><td><b>Dispositivos</b> como archivos: <code>/dev/sda1</code> es la primera partición del primer disco</td></tr>
+<tr><td><code>/proc</code></td><td>Virtual: información de procesos y del kernel, generada en el momento</td></tr>
+<tr><td><code>/var</code></td><td>Datos que cambian: logs (<code>/var/log</code>), colas de impresión</td></tr>
+<tr><td><code>/tmp</code></td><td>Temporales, para todos (tiene sticky bit)</td></tr>
+<tr><td><code>/usr</code></td><td>Programas y bibliotecas instalados</td></tr>
+<tr><td><code>/boot</code></td><td>El kernel y el cargador de arranque</td></tr>
+<tr><td><code>/mnt</code>, <code>/media</code></td><td>Donde se montan otros discos y pendrives</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Usuarios</h3>
+<p><code>/etc/passwd</code> tiene una línea por usuario, con 7 campos separados por <code>:</code></p>
+<pre><code>ana:x:1001:1001:Ana Pérez:/home/ana:/bin/bash</code></pre>
+<div class="scroll">
+<table>
+<thead><tr><th>Campo</th><th>Ejemplo</th><th>Significa</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>ana</code></td><td>Nombre de usuario</td></tr>
+<tr><td>2</td><td><code>x</code></td><td>La contraseña está en <code>/etc/shadow</code></td></tr>
+<tr><td>3</td><td><code>1001</code></td><td>UID (root es 0)</td></tr>
+<tr><td>4</td><td><code>1001</code></td><td>GID: grupo principal</td></tr>
+<tr><td>5</td><td><code>Ana Pérez</code></td><td>Comentario / nombre completo</td></tr>
+<tr><td>6</td><td><code>/home/ana</code></td><td>Directorio personal</td></tr>
+<tr><td>7</td><td><code>/bin/bash</code></td><td>Shell que se abre al entrar</td></tr>
+</tbody>
+</table>
+</div>
+<div class="vs">
+<div><h4><code>/etc/passwd</code></h4>La puede leer <b>cualquiera</b> (los programas necesitan saber quién es quién). No tiene las contraseñas.</div>
+<div><h4><code>/etc/shadow</code></h4>Solo la lee <b>root</b>. Tiene las contraseñas <b>cifradas</b> (hash) y sus vencimientos.</div>
+</div>
+<p>Comandos: <code>useradd</code>/<code>adduser</code>, <code>passwd</code> (cambiar contraseña), <code>usermod</code>, <code>userdel</code>, <code>groupadd</code>, <code>su</code> (cambiar de usuario), <code>sudo</code> (un comando como root), <code>whoami</code>, <code>id</code>.</p>
+
+<h3>Permisos: leer <code>ls -l</code></h3>
+<pre><code>-rwxr-xr--  1  ana  alumnos  1024  dic 12 10:30  tp.sh
+│└┬┘└┬┘└┬┘     └┬┘  └──┬──┘  └─┬┘
+│ │  │  │       │      │       └ tamaño en bytes
+│ │  │  │       │      └ grupo dueño
+│ │  │  │       └ usuario dueño
+│ │  │  └ otros:  r-- = 4
+│ │  └ grupo:     r-x = 5
+│ └ dueño:        rwx = 7
+└ tipo: - archivo, d directorio, l enlace</code></pre>
+<div class="vs three">
+<div><h4>r = 4</h4>En un archivo, leerlo. En un directorio, <b>listar</b> lo que tiene.</div>
+<div><h4>w = 2</h4>En un archivo, modificarlo. En un directorio, <b>crear y borrar</b> archivos adentro.</div>
+<div><h4>x = 1</h4>En un archivo, ejecutarlo. En un directorio, <b>entrar</b> (<code>cd</code>).</div>
+</div>
+
+<div class="sim" id="simPerm">
+<h4>Calculadora de permisos</h4>
+<div class="perm" id="perm"></div>
+<p class="big" id="pStr">rwxr-xr--</p>
+<p class="res" id="pOct" aria-live="polite"></p>
+</div>
+<p><b>Forma simbólica:</b> <code>chmod u+x archivo</code> (dueño agrega x), <code>chmod g-w</code> (grupo pierde w), <code>chmod o=r</code> (otros quedan solo con r), <code>chmod a+r</code> (todos). <b>Dueño:</b> <code>chown ana:alumnos archivo</code>. <b>Grupo:</b> <code>chgrp</code>. <b>umask</b> = los permisos que se <b>sacan</b> al crear (umask 022 → archivos 644, directorios 755).</p>
+<h4>Permisos especiales</h4>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Bit</th><th>Valor</th><th>Se ve</th><th>Hace</th></tr></thead>
+<tbody>
+<tr><td><b>SUID</b></td><td>4000</td><td><code>rws</code> en dueño</td><td>Se ejecuta con los permisos del <b>dueño</b> del archivo. Ej: <code>passwd</code> corre como root para poder escribir en <code>shadow</code></td></tr>
+<tr><td><b>SGID</b></td><td>2000</td><td><code>s</code> en grupo</td><td>Se ejecuta con el grupo del archivo. En un directorio, lo nuevo hereda el grupo</td></tr>
+<tr><td><b>Sticky</b></td><td>1000</td><td><code>t</code> en otros</td><td>En un directorio, cada uno borra <b>solo lo suyo</b>. Ej: <code>/tmp</code> (1777)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Procesos desde la terminal</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>ps aux</code></td><td>Lista todos los procesos (PID, usuario, %CPU, estado)</td></tr>
+<tr><td><code>top</code> / <code>htop</code></td><td>Lista en vivo, ordenada por uso</td></tr>
+<tr><td><code>pstree</code></td><td>El árbol padre-hijo</td></tr>
+<tr><td><code>kill PID</code></td><td>Manda SIGTERM (15): "terminá, por favor"</td></tr>
+<tr><td><code>kill -9 PID</code></td><td>SIGKILL: lo mata sí o sí, no se puede ignorar</td></tr>
+<tr><td><code>killall nombre</code></td><td>Mata por nombre</td></tr>
+<tr><td><code>comando &amp;</code></td><td>Lo corre en <b>segundo plano</b></td></tr>
+<tr><td><code>jobs</code>, <code>fg</code>, <code>bg</code></td><td>Ver trabajos, traer uno al frente, mandarlo atrás</td></tr>
+<tr><td>Ctrl+C / Ctrl+Z</td><td>SIGINT (interrumpir) / SIGTSTP (pausar)</td></tr>
+<tr><td><code>nice -n 10 cmd</code></td><td>Lo corre con prioridad más baja</td></tr>
+<tr><td><code>renice -5 -p PID</code></td><td>Cambia la prioridad de uno que ya corre</td></tr>
+</tbody>
+</table>
+</div>
+<p><b>nice</b> va de <b>−20</b> (más prioridad) a <b>19</b> (menos prioridad), y por defecto es 0. "Nice" es amable: cuanto más alto, más amable con los demás, porque usa menos CPU. Solo root puede bajarlo (darle más prioridad).</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Señal</th><th>N.º</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td>SIGHUP</td><td>1</td><td>Se cortó la terminal / recargar configuración</td></tr>
+<tr><td>SIGINT</td><td>2</td><td>Ctrl+C</td></tr>
+<tr><td>SIGKILL</td><td>9</td><td>Matar sin opción</td></tr>
+<tr><td>SIGTERM</td><td>15</td><td>Terminar bien (la que usa <code>kill</code> por defecto)</td></tr>
+<tr><td>SIGSTOP / SIGTSTP</td><td>19 / 20</td><td>Pausar (la segunda es la de Ctrl+Z)</td></tr>
+<tr><td>SIGCONT</td><td>18</td><td>Seguir después de una pausa</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Redirecciones y tuberías</h3>
+<p>Todo proceso tiene 3 canales: <b>0 = entrada</b> (teclado), <b>1 = salida</b> (pantalla) y <b>2 = errores</b> (pantalla).</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Símbolo</th><th>Hace</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><td><code>&gt;</code></td><td>Manda la salida a un archivo, <b>pisándolo</b></td><td><code>ls &gt; lista.txt</code></td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>La <b>agrega</b> al final</td><td><code>date &gt;&gt; log.txt</code></td></tr>
+<tr><td><code>&lt;</code></td><td>Toma la entrada de un archivo</td><td><code>sort &lt; nombres.txt</code></td></tr>
+<tr><td><code>2&gt;</code></td><td>Manda los <b>errores</b> a un archivo</td><td><code>find / -name x 2&gt; /dev/null</code></td></tr>
+<tr><td><code>2&gt;&amp;1</code></td><td>Errores al mismo lugar que la salida</td><td><code>cmd &gt; todo.txt 2&gt;&amp;1</code></td></tr>
+<tr><td><code>|</code></td><td><b>Tubería</b>: la salida de uno entra al otro</td><td><code>ps aux | grep firefox</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Comandos que tenés que saber de memoria</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Para</th><th>Comandos</th></tr></thead>
+<tbody>
+<tr><td>Moverse</td><td><code>pwd</code>, <code>cd</code>, <code>ls -la</code></td></tr>
+<tr><td>Archivos</td><td><code>cp</code>, <code>mv</code> (mover/renombrar), <code>rm</code>, <code>rm -r</code>, <code>touch</code>, <code>mkdir</code>, <code>rmdir</code>, <code>ln -s</code></td></tr>
+<tr><td>Ver contenido</td><td><code>cat</code>, <code>less</code>, <code>head</code>, <code>tail -f</code>, <code>wc -l</code></td></tr>
+<tr><td>Buscar</td><td><code>grep</code> (texto adentro), <code>find</code> (archivos), <code>which</code></td></tr>
+<tr><td>Disco</td><td><code>df -h</code> (espacio por partición), <code>du -sh</code> (cuánto ocupa una carpeta), <code>mount</code>, <code>umount</code>, <code>fdisk -l</code></td></tr>
+<tr><td>Sistema</td><td><code>free -h</code> (memoria), <code>uname -a</code>, <code>uptime</code>, <code>man</code> (ayuda)</td></tr>
+<tr><td>Paquetes</td><td><code>apt update</code>, <code>apt install</code> (Debian/Ubuntu)</td></tr>
+</tbody>
+</table>
+</div>
+<h4><code>/etc/fstab</code>: qué se monta al arrancar</h4>
+<pre><code>/dev/sda1   /home   ext4   defaults   0   2
+dispositivo punto   tipo   opciones  dump orden fsck</code></pre>
+<div class="ans"><b>Si te lo preguntan</b>"Con <code>chmod 754 archivo</code> el dueño tiene lectura, escritura y ejecución (7 = 4+2+1), el grupo tiene lectura y ejecución (5 = 4+1) y los otros solo lectura (4). Se ve como <code>rwxr-xr--</code>."</div>
+<div class="links"><span>Se conecta con:</span><a href="#t-procesos">Estados y señales</a><a href="#t-archivos">i-nodos y enlaces</a><a href="#t-plan">Prioridades</a></div>
+</section>
+
+<!-- ================= REPASO ================= -->
+<section id="repaso">
+<h2>Repaso: preguntate y tocá para ver</h2>
+<p>Intentá responder en voz alta <b>antes</b> de abrir cada una. Si dudás, volvé al tema con el enlace.</p>
+<div id="quiz"></div>
+</section>
+
+<section style="border:0">
+<h2>Plan para el último repaso</h2>
+<ol class="steps">
+<li><b>Leé de nuevo "Cómo se conecta todo".</b> Si podés contar el viaje del <code>read()</code> sin mirar, tenés el mapa de la materia en la cabeza.</li>
+<li><b>Hacé a mano un ejercicio de reemplazo</b> con FIFO, LRU y Óptimo. Comprobalo con el simulador.</li>
+<li><b>Dibujá de memoria</b> los 3 estados de un proceso, las 4 capas de E/S y un i-nodo.</li>
+<li><b>Calculá un ejemplo</b> de planificación (retorno promedio) y uno del brazo del disco.</li>
+<li><b>Linux:</b> decodificá un <code>ls -l</code>, pasá permisos a número y repasá los 7 campos de <code>passwd</code>.</li>
+</ol>
+</section>
+</main>
+<footer><div class="in">Guía de estudio · Sistemas Operativos y Linux · Informática 6. Los números de los ejemplos (fallos, promedios, cilindros) están verificados.</div></footer>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- planificación ---------- */
+const P=[{n:'A',a:0,s:3},{n:'B',a:2,s:6},{n:'C',a:4,s:4},{n:'D',a:6,s:5},{n:'E',a:8,s:2}];
+const COL={A:'#00a86b',B:'#ffd6e0',C:'#7fd9b4',D:'#f6a5b8',E:'#c9f0dd'};
+function plan(alg){
+  const q=alg==='RR1'?1:alg==='RR4'?4:0, rr=q>0;
+  const rem={},fin={};P.forEach(p=>rem[p.n]=p.s);
+  let cur=null,used=0,queue=[],slots=[];
+  const ar=n=>P.find(p=>p.n===n).a;
+  for(let t=0;t<200;t++){
+    P.filter(p=>p.a===t).forEach(p=>queue.push(p.n));
+    if(cur&&rem[cur]===0){fin[cur]=t;cur=null}
+    if(Object.keys(fin).length===P.length)break;
+    if(rr&&cur&&used===q){queue.push(cur);cur=null}
+    if(alg==='SRT'&&cur){queue.push(cur);cur=null}
+    if(!cur&&queue.length){
+      let i=0;
+      if(alg==='SJF')queue.forEach((n,k)=>{const b=queue[i];if(P.find(p=>p.n===n).s<P.find(p=>p.n===b).s||(P.find(p=>p.n===n).s===P.find(p=>p.n===b).s&&ar(n)<ar(b)))i=k});
+      if(alg==='SRT')queue.forEach((n,k)=>{const b=queue[i];if(rem[n]<rem[b]||(rem[n]===rem[b]&&ar(n)<ar(b)))i=k});
+      const nx=queue.splice(i,1)[0];
+      used=0;
+      cur=nx;
+    }
+    if(!cur){slots.push(null);continue}
+    slots.push(cur);rem[cur]--;used++;
+  }
+  return {slots,fin};
+}
+function drawPlan(alg){
+  const {slots,fin}=plan(alg),T=slots.length,segs=[];
+  slots.forEach((n,t)=>{const l=segs[segs.length-1];if(l&&l.n===n)l.e=t+1;else segs.push({n,s:t,e:t+1})});
+  $('gantt').innerHTML=segs.map(g=>`<div style="flex:${g.e-g.s};background:${g.n?COL[g.n]:'transparent'}">${g.n||''}</div>`).join('');
+  const marks=[0];segs.forEach(g=>{if(g.e-marks[marks.length-1]>=2||g.e===T)marks.push(g.e)});if(marks.length>2&&marks[marks.length-1]-marks[marks.length-2]<2)marks.splice(-2,1);
+  $('ticks').innerHTML=marks.map(m=>`<span style="left:${m/T*100}%">${m}</span>`).join('');
+  let sum=0;
+  $('tPlan').tBodies[0].innerHTML=P.map(p=>{const r=fin[p.n]-p.a;sum+=r;return `<tr><td><b>${p.n}</b></td><td>${p.a}</td><td>${p.s}</td><td>${fin[p.n]}</td><td><b>${r}</b></td></tr>`}).join('');
+  $('rPlan').innerHTML=`Retorno promedio: <b>${(sum/P.length).toLocaleString('es-AR',{maximumFractionDigits:2})}</b> &nbsp;(${sum} ÷ ${P.length})`;
+}
+document.querySelectorAll('#simPlan .seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#simPlan .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  drawPlan(b.dataset.a);
+}));
+drawPlan('FCFS');
+
+/* ---------- reemplazo ---------- */
+function rep(seq,n,alg){
+  let fr=Array(n).fill(null),load={},last={},cols=[],faults=0,repl=0;
+  seq.forEach((pg,i)=>{
+    let hit=fr.includes(pg),nw=-1;
+    if(!hit){
+      faults++;
+      let k=fr.indexOf(null);
+      if(k<0){
+        repl++;
+        const score=f=>{
+          if(alg==='FIFO')return -load[f];
+          if(alg==='LRU')return -last[f];
+          const nx=seq.indexOf(f,i+1);return nx<0?1e9:nx;
+        };
+        k=0;fr.forEach((f,j)=>{if(score(f)>score(fr[k]))k=j});
+      }
+      fr[k]=pg;load[pg]=i;nw=k;
+    }
+    last[pg]=i;
+    cols.push({pg,fr:fr.slice(),hit,nw});
+  });
+  return {cols,faults,repl};
+}
+let rAlg='FIFO';
+function drawRep(){
+  const seq=($('rSeq').value.match(/\d+/g)||[]).slice(0,40).map(Number),n=+$('rMarcos').value;
+  if(!seq.length){$('tRep').innerHTML='';$('rRes').textContent='Escribí una secuencia de números separados por espacios.';return}
+  const r=rep(seq,n,rAlg);
+  let h='<tr><th class="lab">Pide</th>'+r.cols.map(c=>`<th>${c.pg}</th>`).join('')+'</tr>';
+  for(let k=0;k<n;k++)h+=`<tr><td class="lab">Marco ${k+1}</td>`+r.cols.map(c=>`<td class="${c.nw===k?'nw':''}">${c.fr[k]??''}</td>`).join('')+'</tr>';
+  h+='<tr><td class="lab">¿Fallo?</td>'+r.cols.map(c=>c.hit?'<td class="ok">✓</td>':'<td class="fl">F</td>').join('')+'</tr>';
+  $('tRep').innerHTML=h;
+  const all=['FIFO','LRU','OPT'].map(a=>`${a==='OPT'?'Óptimo':a} ${rep(seq,n,a).faults}`).join(' · ');
+  $('rRes').innerHTML=`<b>${r.faults}</b> fallos y <b>${r.repl}</b> reemplazos con ${rAlg==='OPT'?'Óptimo':rAlg}.<br>Misma secuencia: ${esc(all)}.`;
+}
+document.querySelectorAll('#simRep .seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#simRep .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  rAlg=b.dataset.a;drawRep();
+}));
+$('rSeq').addEventListener('input',drawRep);
+$('rMarcos').addEventListener('change',drawRep);
+drawRep();
+
+/* ---------- brazo del disco ---------- */
+const ARM=[['FCFS',[11,1,36,16,34,9,12]],['SSF (más cercano)',[11,12,9,16,1,34,36]],['Ascensor (sube primero)',[11,12,16,34,36,9,1]]];
+$('arm').innerHTML=ARM.map(([name,path])=>{
+  const W=340,x=c=>14+c*(W-28)/40,step=15,H=path.length*step+10;
+  let tot=0;for(let i=1;i<path.length;i++)tot+=Math.abs(path[i]-path[i-1]);
+  const pts=path.map((c,i)=>`${x(c).toFixed(1)},${8+i*step}`).join(' ');
+  const dots=path.map((c,i)=>`<circle cx="${x(c).toFixed(1)}" cy="${8+i*step}" r="${i?3.5:5}" fill="${i?'#00a86b':'#e0607e'}"/><text x="${(x(c)+(c>30?-7:7)).toFixed(1)}" y="${12+i*step}" font-size="10.5" text-anchor="${c>30?'end':'start'}">${c}</text>`).join('');
+  return `<figure class="fig"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px"><b>${name}</b><span>Total: <b>${tot}</b> cilindros</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}: recorrido ${path.join(', ')}, total ${tot}"><line x1="14" y1="2" x2="14" y2="${H-2}" class="s-mut" stroke-dasharray="2 3"/><line x1="${W-14}" y1="2" x2="${W-14}" y2="${H-2}" class="s-mut" stroke-dasharray="2 3"/><polyline points="${pts}" fill="none" class="s-ink" stroke-width="1.6"/>${dots}</svg></figure>`;
+}).join('')+'<p style="font-size:13px;color:var(--mut);margin-top:-6px">Cada fila es un salto; hacia los costados está el número de cilindro (de 0 a 40). El punto rosa es donde arranca el brazo.</p>';
+
+/* ---------- permisos ---------- */
+const who=['Dueño','Grupo','Otros'],bits=['r','w','x'],val=[4,2,1];
+let pm=[[1,1,1],[1,0,1],[1,0,0]];
+$('perm').innerHTML=who.map((w,i)=>`<fieldset><legend>${w}</legend><div class="seg">${bits.map((b,j)=>`<button type="button" id="pb${i}${j}" data-i="${i}" data-j="${j}" aria-label="${w}: ${b}"></button>`).join('')}</div></fieldset>`).join('');
+function drawPerm(){
+  pm.forEach((g,i)=>g.forEach((v,j)=>{const b=$('pb'+i+j);b.textContent=v?bits[j]:'-';b.setAttribute('aria-pressed',!!v)}));
+  const str=pm.map(g=>g.map((v,j)=>v?bits[j]:'-').join('')).join('');
+  const nums=pm.map(g=>g.reduce((s,v,j)=>s+v*val[j],0));
+  $('pStr').textContent=str;
+  $('pOct').innerHTML=`Número: <b>${nums.join('')}</b> &nbsp;→ <code>chmod ${nums.join('')} archivo</code><br>`+pm.map((g,i)=>`${who[i]}: ${g.map((v,j)=>v?val[j]:0).join('+')} = ${nums[i]}`).join(' · ');
+}
+document.querySelectorAll('#perm button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,j=+b.dataset.j;pm[i][j]=pm[i][j]?0:1;drawPerm()}));
+drawPerm();
+
+/* ---------- repaso ---------- */
+const Q=[
+['¿Cuáles son las dos funciones del sistema operativo?','Máquina extendida (esconde el hardware y da abstracciones como archivos y procesos) y administrador de recursos (reparte la CPU en el tiempo y la memoria y el disco en el espacio).','t-so'],
+['¿Qué diferencia hay entre una llamada al sistema, una interrupción y una excepción?','La llamada la hace el programa a propósito con TRAP. La interrupción la genera un dispositivo, en cualquier momento. La excepción la genera la CPU cuando una instrucción falla (división por cero, fallo de página).','t-llamadas'],
+['¿Por qué un proceso no puede pasar de bloqueado a ejecución?','Porque cuando llega lo que esperaba solo queda en condiciones de correr: pasa a listo, y es el planificador el que decide cuándo le da la CPU.','t-procesos'],
+['¿Qué comparten los hilos de un proceso y qué tiene cada uno?','Comparten la memoria, las variables globales y los archivos abiertos. Cada hilo tiene su propio contador de programa, registros, pila y estado.','t-procesos'],
+['¿Cuáles son las 4 condiciones del interbloqueo?','Exclusión mutua, contención y espera, no expropiación y espera circular. Tienen que darse las cuatro a la vez.','t-sincro'],
+['¿Qué es una condición de carrera?','Cuando el resultado depende del orden en que corren dos procesos que tocan datos compartidos. Se evita con exclusión mutua en la región crítica.','t-sincro'],
+['¿Qué pasa si el quantum de Round Robin es muy chico? ¿Y muy grande?','Muy chico: se pierde mucho tiempo en cambios de contexto. Muy grande: se comporta como FCFS y la respuesta empeora.','t-plan'],
+['¿Qué hace la MMU y para qué sirve la TLB?','La MMU traduce direcciones virtuales a físicas usando la tabla de páginas. La TLB guarda las traducciones recientes para no consultar la tabla en memoria cada vez.','t-memoria'],
+['Fragmentación interna vs externa: ¿cuál tiene la paginación?','Interna: dentro de la última página sobra espacio. La externa (huecos sueltos entre bloques) aparece con la asignación contigua y la segmentación.','t-memoria'],
+['¿Qué es la anomalía de Belady?','Que con FIFO, al agregar marcos, pueden aumentar los fallos de página. Ej: 0 1 2 3 0 1 4 0 1 2 3 4 da 9 fallos con 3 marcos y 10 con 4.','t-reemplazo'],
+['¿En qué se diferencia LRU de FIFO cuando hay un acierto?','En LRU el acierto actualiza la página como la más recién usada. En FIFO no cambia nada: sigue siendo igual de vieja.','t-reemplazo'],
+['¿Dónde está el nombre de un archivo en UNIX?','En la entrada del directorio (nombre + número de i-nodo), no en el i-nodo. Por eso puede haber varios enlaces duros a un mismo i-nodo.','t-archivos'],
+['Si borrás el original, ¿qué pasa con un enlace duro y con uno simbólico?','El duro sigue funcionando (el i-nodo vive mientras quede algún nombre). El simbólico queda roto, porque apuntaba a una ruta que ya no existe.','t-archivos'],
+['¿Qué es el journaling?','Antes de modificar el sistema de archivos, se anota la operación en un diario. Si se corta la luz, al reiniciar se lee el diario y se completa o descarta lo pendiente.','t-archivos'],
+['¿Cuántas particiones admite MBR?','4 primarias, o 3 primarias + 1 extendida que contiene particiones lógicas. GPT admite hasta 128.','t-discos'],
+['¿Qué problema tiene SSF y cómo lo resuelve el ascensor?','SSF puede dejar esperando para siempre a los pedidos lejanos (inanición). El ascensor recorre en una dirección hasta el final y después vuelve, así todos son atendidos.','t-discos'],
+['¿Cuáles son las 4 capas del software de E/S?','De abajo hacia arriba: manejadores de interrupciones, drivers, software independiente del dispositivo y software de E/S de usuario (bibliotecas y spooling).','t-es'],
+['¿Para qué sirve el DMA?','Para copiar un bloque entero entre un dispositivo y la RAM sin que la CPU intervenga en cada byte. La CPU recibe una sola interrupción al final.','t-es'],
+['¿Qué significa chmod 640?','Dueño 6 = rw-, grupo 4 = r--, otros 0 = ---. Se ve como rw-r-----.','t-linux'],
+['¿Qué diferencia hay entre kill PID y kill -9 PID?','kill manda SIGTERM (15): le pide que termine, y el proceso puede limpiar o ignorarla. kill -9 manda SIGKILL: lo mata sí o sí.','t-linux']
+];
+$('quiz').innerHTML=Q.map(([q,a,t],i)=>`<details id="q${i+1}"><summary>${q}</summary><div>${a} <a href="#${t}">Ver el tema</a></div></details>`).join('');
+}
+</script>
+</body>
+</html>
